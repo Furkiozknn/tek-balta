@@ -1,6 +1,6 @@
 # Tek Balta: durum
 
-İlk sürüm bitti (2026-12-18). Yayınlanmadı; yayını ana oturum yapar.
+v0.1.0 yayında (2026-12-18). v0.1.1 hazır (2026-12-19): Kolay zayıfladı (korkuluk, dalgın bot), Normal yumuşadı. Yayını ana oturum yapar.
 
 ## Dosyalar
 
@@ -9,10 +9,10 @@
 | `index.html` | Giriş sayfası. Bağımlılık yok, doğrudan tarayıcıda açılır. |
 | `mantik.js` | Saf mantık modülü (`BD`): düello, sis, tur ve maç akışı, bot. Tohumlu ve belirlenimci. |
 | `oyun.js` | Görünüm (320×180 dünya, 4 kat büyütme), WebAudio, klavye ve kol girdisi, menü, kayıt. |
-| `tests/test.js` | `node tests/test.js`: 14 mantık testi. |
+| `tests/test.js` | `node tests/test.js`: 15 mantık testi. |
 | `tools/profiller.js` | İnsan profilleri ile botlara karşı maç. |
 | `tools/botmac.js` | Bot ile bot maçları. |
-| `tools/girdi.js` | Gerçek tarayıcıda tuş testi (18). |
+| `tools/girdi.js` | Gerçek tarayıcıda tuş testi (19). |
 | `tools/fps.js` | Kare süresi ölçümü. |
 | `tools/cek.sh`, `tools/sahneler.sh` | Ekran görüntüleri (sunucu 8768). |
 | `tools/kilitli.sh` | Ortak kilitle çalıştırma. |
@@ -22,7 +22,7 @@
 
 ## Oyun
 
-- **Modlar:** tek oyuncu, iki kişi, seri (her 2 galibiyette rakip güçlenir), izle. Zorluk Kolay / Normal / Zor. Ses aç/kapa. Nasıl oynanır ekranı.
+- **Modlar:** tek oyuncu, iki kişi, seri (her 2 galibiyette rakip güçlenir), izle. Zorluk Kolay (köprüden düşmezsin) / Normal / Zor. Ses aç/kapa. Nasıl oynanır ekranı.
 - **Tuşlar:**
   - 1P: A/D yürü, W ileri adım, S geri adım, F ya da Boşluk vur.
   - 2P: ←/→ yürü, ↑ ileri adım, ↓ geri adım, Enter ya da L vur.
@@ -47,8 +47,8 @@
 
 | Ölçüm | Sonuç |
 |---|---|
-| Mantık testleri | 14/0 |
-| Tarayıcı tuş testleri | 18/0 |
+| Mantık testleri | 15/0 |
+| Tarayıcı tuş testleri | 19/0 |
 | Kare işi (Intel UHD) | 0,96–2,4 ms, p99 ≤ 7,6 ms, 60 FPS |
 
 Profil ve bot sonuçları `DEGERLENDIRME.md` içinde.

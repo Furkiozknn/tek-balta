@@ -121,14 +121,27 @@ test('bot_maclari_biter_ve_zorluk_sirali', () => {
   ok(w >= 15, 'zor kolayi yenmeli ' + w);
 });
 
-test('surekli_vuran_normal_bota_yenilir', () => {
+function spam(skill) {
   let w = 0;
   for (let s = 1; s <= 10; s++) {
-    const g = new B.Game({ seed: s, ctrl: ['oyuncu1', 'bot'], skill: [1, 1] });
+    const g = new B.Game({ seed: s, ctrl: ['oyuncu1', 'bot'], skill: [1, skill] });
     let n = 0; while (g.state === 'play' && n < 60 * 600) { g.step(1 / 60, [g.gap() < C.reach + 20 ? { hit: true } : { move: 1 }, null]); g.drain(); n++; }
     if (g.winner === 0) w++;
   }
-  ok(w <= 2, 'spam kazaniyor ' + w);
+  return w;
+}
+test('surekli_vurmak_normalde_yetmez_zorda_hic', () => {
+  const n = spam(1), z = spam(2);
+  ok(n <= 4, 'normalde spam kazaniyor ' + n);
+  ok(z <= 1, 'zorda spam kazaniyor ' + z);
+});
+
+test('korkuluk_dusurmez', () => {
+  const g = new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'], guard: [true, false] }); g.f[0].x = 10;
+  run(g, 0.6, () => [{ move: -1 }, N0]);
+  ok(g.f[0].st !== 'dus' && g.f[1].score === 0 && g.f[0].x >= 0, 'korkuluklu dustu');
+  run(g, 0.3, (g, i) => [i === 0 ? { back: true } : N0, N0]);
+  ok(g.f[0].st !== 'dus' && g.f[1].score === 0, 'geri adimla dustu');
 });
 
 console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);

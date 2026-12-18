@@ -19,7 +19,7 @@ Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
 
 ## Modlar
 
-- **Tek oyuncu:** bota karşı; Kolay, Normal, Zor
+- **Tek oyuncu:** bota karşı; Kolay, Normal, Zor. Kolay'da rakip dalgındır ve sen köprüden düşmezsin (korkuluk)
 - **İki kişi:** aynı klavyede
 - **Seri:** her iki galibiyette rakip güçlenir; en iyi seri kaydedilir
 - **İzle:** bot bota karşı
@@ -52,12 +52,13 @@ Sonra tarayıcıda `http://127.0.0.1:8768/` adresini aç. Testler: `node tests/t
 
 ## Bilinen eksikler
 
-Prototip. Kolay bot rastgele tuşa basan ya da sürekli vuran oyuncuyu yeniyor; yeni başlayan için ilk maçlar zor olabilir.
+Prototip. Kolay ile Normal arasında hâlâ belirgin fark var: sürekli vurmak Kolay'da kazandırır, Normal'de kazandırmaz (bot benzetimi; gerçek oyuncuyla denenmedi).
 Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 
 ## Sürüm
 
 - `v0.1.0`: ilk sürüm. Tek oyuncu (üç zorluk), iki kişi, seri ve izle modları.
+- `v0.1.1`: zorluk dengesi. Kolay bot zayıfladı ve Kolay'da köprüden düşülmüyor; Normal yumuşadı.
 
 ## Lisans
 

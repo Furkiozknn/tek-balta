@@ -35,7 +35,7 @@ const P = {
   usta: null,
 };
 function play(name, diff, seed) {
-  const g = new B.Game({ seed, ctrl: ['oyuncu1', 'bot'], skill: [2, diff] });
+  const g = new B.Game({ seed, ctrl: ['oyuncu1', 'bot'], skill: [2, diff], guard: [diff === 0, false] });   // oyundaki gibi: Kolay'da korkuluk
   if (name === 'usta') { g.bots[0] = new B.Bot(g, 0, 2); g.bots[0].react = 0.2; }
   const r = B.mulberry32(seed * 31), mem = {};
   let n = 0;

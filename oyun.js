@@ -121,7 +121,7 @@ const MENU = [
   { id: 'iki', label: () => 'İki kişi', desc: 'aynı klavyede 1\'e 1' },
   { id: 'seri', label: () => 'Seri', desc: 'her galibiyette rakip güçlenir · en iyi seri: ' + save.seriEnIyi },
   { id: 'izle', label: () => 'İzle', desc: 'iki bot düello eder' },
-  { id: 'zorluk', label: () => 'Zorluk: ' + ['Kolay', 'Normal', 'Zor'][save.zorluk], desc: 'botun kararları (tepkisi insan hızında)' },
+  { id: 'zorluk', label: () => 'Zorluk: ' + ['Kolay', 'Normal', 'Zor'][save.zorluk], desc: () => ['dalgın rakip · köprüden düşmezsin', 'dikkatli rakip', 'okuyan rakip · yem olmaz'][save.zorluk] },
   { id: 'ses', label: () => 'Ses: ' + (save.ses ? 'Açık' : 'Kapalı'), desc: '' },
   { id: 'yardim', label: () => 'Nasıl oynanır', desc: '' },
 ];
@@ -129,7 +129,7 @@ function newGame(mode, seed, skillOverride) {
   app.mode = mode;
   const sk = skillOverride !== undefined ? skillOverride : save.zorluk;
   const ctrl = { tek: ['oyuncu1', 'bot'], seri: ['oyuncu1', 'bot'], iki: ['oyuncu1', 'oyuncu2'], izle: ['bot', 'bot'] }[mode];
-  app.game = new B.Game({ seed: seed || (Math.random() * 1e9) | 0, ctrl, skill: mode === 'izle' ? [1, 2] : [1, sk] });
+  app.game = new B.Game({ seed: seed || (Math.random() * 1e9) | 0, ctrl, skill: mode === 'izle' ? [1, 2] : [1, sk], guard: [(mode === 'tek' || mode === 'seri') && sk === 0, false] });   // Kolay: korkuluk
   app.skill = sk;
   app.screen = 'oyun'; app.paused = false; app.slow = 0; app.flash = 0; app.fx = []; app.reason = ''; app.endT = 0; app.ghosts = [];
   app.count = 1.1; app.lastRound = 0; pressed.clear();          // menüyü açan tuş ilk vuruş sayılmasın
@@ -471,7 +471,7 @@ function drawMenu() {
   ctx.fillStyle = PAL.kan; ctx.fillRect(470, 205, 340, 6);
   text('Bir vuruş. Savuşturma yok. Yalnız mesafe ve zamanlama.', 640, 240, 20, PAL.kemikSoluk);
   MENU.forEach((m, i) => { const y = MY0 + i * MSTEP, sel = i === app.sel; if (sel) { ctx.fillStyle = PAL.kan; ctx.fillRect(420, y - 3, 14, 8); } text(m.label(), 640, y, sel ? 30 : 26, sel ? PAL.kemik : PAL.kemikSoluk); });
-  const d = MENU[app.sel].desc; if (d) text(d, 640, MY0 + MENU.length * MSTEP + 6, 18, PAL.kemikSoluk);
+  const dd = MENU[app.sel].desc, d = typeof dd === 'function' ? dd() : dd; if (d) text(d, 640, MY0 + MENU.length * MSTEP + 6, 18, PAL.kemikSoluk);
   text('↑/↓ + Enter ya da fare · iki kişi aynı klavyede', 640, H - 30, 16, PAL.kemikSoluk);
 }
 function drawHelp() {

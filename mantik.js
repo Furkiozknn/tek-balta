@@ -46,6 +46,7 @@
       this.r = mulberry32(this.seed);
       this.ctrl = opts.ctrl || ['oyuncu1', 'bot'];
       this.skill = opts.skill || [1, 1];
+      this.guard = opts.guard || [false, false];      // korkuluk (Kolay yardımı): bu taraf köprüden düşmez
       this.f = [fighter(0), fighter(1)];
       this.events = [];
       this.round = 0; this.state = 'play'; this.winner = -1;
@@ -171,6 +172,7 @@
     checkFalls() {
       for (const f of this.f) {
         if (f.st === 'olu' || f.st === 'dus') continue;
+        if (this.guard[f.side]) { f.x = Math.max(this.edgeL, Math.min(this.edgeR, f.x)); continue; }
         if (f.x < this.edgeL || f.x > this.edgeR) {
           f.st = 'dus'; f.t = 0; f.vx = f.x < this.edgeL ? -60 : 60; f.stats.falls++;
           const o = this.f[1 - f.side]; o.score++;
@@ -191,11 +193,12 @@
   class Bot {
     constructor(game, side, skill) {
       this.g = game; this.side = side; this.skill = skill;
-      this.react = [0.34, 0.27, 0.21][skill];   // insan aralığı: zorluk karar kalitesinden gelir
+      this.react = [0.34, 0.29, 0.21][skill];   // insan aralığı: zorluk karar kalitesinden gelir
       this.greed = [0.4, 1.2, 2.0][skill];            // menzildeki rakibe saniyede vurma isteği
       this.poke = [0.2, 1.0, 1.4][skill];             // menzil sınırına "alan vuruşu" isteği (saniyede)
       this.read = [0.12, 0.8, 1.1][skill];               // önceden geri adım (saniyede)
       this.mistake = [0.8, 0.2, 0.05][skill];         // yanlış zamanda vurma (saniyede)
+      this.focus = [0.45, 0.7, 1][skill];             // dikkat: dalgınken tehlikeyi görmez, menzile yürür
       this.reset();
     }
     reset() { this.seen = {}; this.plan = null; this.t = 0; this.want = 0.0; this.prefer = C.reach + 20 + this.g.r() * 30; this.myWind = false; if (this.backRate === undefined) { this.backRate = 0.3; this.pokeRate = 0.3; } }
@@ -214,6 +217,13 @@
       if (this.plan === 'adimvur' && (me.st === 'hazir' || me.st === 'yuru')) { this.plan = null; if (g.gap() <= C.reach + 4) { out.hit = true; return out; } }
       if (me.st !== 'hazir' && me.st !== 'yuru') return out;
       const gap = g.gap();
+      // dalgınlık: arada bir dikkat dağılır; o sürede yalnız yürür ve gelişigüzel vurur
+      this.ft = (this.ft || 0) - dt;
+      if (this.ft <= 0) { this.ft = 0.6 + g.r() * 0.8; this.alert = g.r() < this.focus; }
+      if (!this.alert && !(this.skill >= 1 && (op.st === 'kaldir' || op.st === 'toparla'))) {   // Normal belirgin hareketi yine görür
+        if (g.r() < this.mistake * dt * 1.5 && gap < C.reach + 40) { out.hit = true; return out; }
+        out.move = gap > C.reach - 20 ? 1 : 0; return out;
+      }
       // rakibin durumunu tepki gecikmesiyle "görür"
       const key = op.st + ':' + (op.st === 'kaldir' ? 1 : 0);
       if (this.lastKey !== key) { this.lastKey = key; this.seenAt = g.rt; }
@@ -244,7 +254,7 @@
       } else this.respect = undefined;
       // rakip toparlanıyorsa: yaklaşıp cezalandır (kolay bot çoğu zaman fırsatı kaçırır)
       if (op.st !== 'toparla') this.punishOk = undefined;
-      else if (this.punishOk === undefined) this.punishOk = g.r() < [0.3, 0.7, 1][this.skill];
+      else if (this.punishOk === undefined) this.punishOk = g.r() < [0.3, 0.6, 1][this.skill];
       if (op.st === 'toparla' && seenLong && this.punishOk) {
         const left = C.recover - op.t;
         if (gap <= C.reach - 2 && left > C.windup * 0.8) { out.hit = true; return out; }

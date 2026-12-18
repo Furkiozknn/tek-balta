@@ -5,7 +5,7 @@
 | # | Ölçüt | Durum |
 |---|---|---|
 | 1 | Özgün kural | Savuşturma yok. Geri adım ağır başlar; ardından 0,35 sn pencere açılır, pencerede vuruş hızlı kalkar ve 72 birim öne atılır. Ayrıca sis köprüyü daraltır. |
-| 2 | Oynanabilirlik | Mantık 14/0, tarayıcıda gerçek tuşla 18/0. Gerçek elle oynanmadı (aşağıda). |
+| 2 | Oynanabilirlik | Mantık 15/0, tarayıcıda gerçek tuşla 19/0. Gerçek elle oynanmadı (aşağıda). |
 | 3 | Tek oyuncu | 3 zorluk ve seri modu (her 2 galibiyette rakip güçlenir). |
 | 4 | Aynı ekranda iki kişi | Var: 1P A/D/W/S/F, 2P oklar ve Enter, kol desteği. |
 | 5 | Görsel | 1-bit dither, tek vurgu rengi, ay, köprü ve sis. |
@@ -15,30 +15,40 @@
 | 9 | Tempo | Tur birkaç saniye, maç 20–110 sn. 2 dakikadan uzun aynı an yok. |
 | 10 | Kayıt | localStorage: zorluk, ses, en iyi seri, galibiyet. |
 
-## Profiller (`tools/profiller.js`, 20 maç, 1P betik, rakip bot)
+## Profiller (`tools/profiller.js`, 20 maç, 1P betik, rakip bot) — v0.1.1
 
 | Profil | Kolay | Normal | Zor |
 |---|---|---|---|
-| acemi (rastgele tuş) | 0 | 0 | 0 |
-| vurucu (sürekli vurur) | 0 | 0 | 0 |
-| karşıcı (her kaldırışa 0,22 sn'de geri adım, sonra vur) | 18 | 0 | 0 |
-| bekleyen (yerinde bekler, menzile girene vurur) | 14 | 0 | 0 |
+| acemi (rastgele tuş) | 7 | 0 | 0 |
+| vurucu (sürekli vurur) | 20 | 0 | 0 |
+| karşıcı (her kaldırışa 0,22 sn'de geri adım, sonra vur) | 20 | 0 | 0 |
+| bekleyen (yerinde bekler, menzile girene vurur) | 16 | 10 | 0 |
 | kaçak (sürekli geri adım) | 0 | 0 | 0 |
-| usta (Zor bot zekâsı, 0,2 sn tepki) | 20 | 13 | 7 |
+| usta (Zor bot zekâsı, 0,2 sn tepki) | 20 | 17 | 8 |
 
-- Sürekli vurmak hiçbir zorlukta işe yaramıyor.
-- Kolay bot yöntemli oyuna yeniliyor.
-- Normal ve Zor için okuma gerekiyor: son anda geri adım yetişmez.
+v0.1.0'da acemi Kolay'da 0, vurucu 0, bekleyen Normal'de 0 idi.
+
+- Kolay yeni başlayana göre: rastgele basan maçların %35'ini, sürekli vuran hepsini alıyor.
+- Normal'de sürekli vurmak yetmiyor; sabırlı oyun yarı yarıya kazanıyor.
+- Zor için okuma gerekiyor: son anda geri adım yetişmez.
 
 Bot ile bot (`tools/botmac.js`, 40 maç):
 
-| Eşleşme | Sonuç | Karşı atak payı |
-|---|---|---|
-| Zor - Kolay | 40-0 | — |
-| Normal - Kolay | 40-0 | — |
-| Zor - Normal | 21-19 | — |
-| Eşit zorluk | — | öldürmelerin %40–50'si |
-| Kolay - Kolay | — | %14 |
+| Eşleşme | Sonuç |
+|---|---|
+| Normal - Kolay | 39-1 |
+| Zor - Normal | 36-4 |
+| Zor - Kolay | 40-0 |
+
+Karşı atak eşit zorlukta öldürmelerin yaklaşık %45'i.
+
+### v0.1.1 denge değişikliği
+
+| Değişiklik | Neden |
+|---|---|
+| Kolay'da korkuluk: oyuncu köprüden düşmez (menüde yazar) | Rastgele profilin kayıplarının çoğu düşmeydi: 20 maçta 61 düşme. |
+| Kolay "dalgın": zamanın %55'inde tehlikeyi görmez, menzile yürür, gelişigüzel vurur | Yeni başlayana vuracak fırsat kalsın. |
+| Normal %30 dalgın; ama kaldırış ve toparlanmayı yine görür. Tepki 0,29 sn, ceza payı %60 | Kolay–Normal arası yumuşasın, sürekli vurmak yine cezalandırılsın. |
 
 ## Sorunlar ve yapılanlar
 
@@ -65,8 +75,7 @@ Bot ile bot (`tools/botmac.js`, 40 maç):
 
 ## Çözülmemiş
 
-- Kolay ile Normal arasındaki fark büyük. Betikli profiller Normal'i hiç yenemiyor; yalnız "usta" yeniyor. Gerçek insanın okuma öğrenip öğrenmediği denenmedi.
-- Zor ile Normal bot-bot maçında 21-19 bitti. Zor'un üstünlüğü insanlara karşı görülüyor (usta Normal'i 13, Zor'u 7 maçta yeniyor), botlar arasında belirgin değil.
+- Tepkisel geri adım (karşıcı profili) Normal ve Zor'da işe yaramıyor; tasarım gereği önceden okumak gerekiyor. Gerçek insanın bunu öğrenip öğrenmediği denenmedi.
 - Maçlar kısa (bot-bot medyan ~30 sn). Tür için normal sayılır, ama tek oyunculu içerik azdır: seri modu tek ilerleme.
 
 ## Yapılmayan testler
