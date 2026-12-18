@@ -1,0 +1,6 @@
+# Test ve ölçüm sırasında kaydedilen görüntüler
+ekran/
+
+*.log
+*.tmp
+Thumbs.db

@@ -1,0 +1,64 @@
+# Tek Balta
+
+Sisli bir köprüde 1'e 1 balta düellosu: tek vuruş öldürür. Savuşturma yok; yalnız mesafe, zamanlama ve geri adım var.
+Tek kişi botlara karşı ya da iki kişi aynı klavyede.
+
+A one-hit axe duel on a foggy bridge for the browser. No parry: only spacing, timing and the back step.
+Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
+
+**Oyna / Play:** https://furkiozknn.github.io/tek-balta/ · [itch.io](https://furkiozknn.itch.io/tek-balta)
+
+![Tek Balta](yayin-gorsel/afis.png)
+
+## Nasıl oynanır
+
+- Balta kalkınca kırmızı yanıp söner; vuruş menzildeki rakibi tek seferde öldürür. Beş baltayı ilk alan maçı kazanır.
+- **Geri adım** ağır başlar ama ardından kısa bir pencere açar: o pencerede vurursan balta hızlı kalkar ve öne atılırsın (karşı atak).
+- Iskalayan açık kalır. Sürekli vurmak işe yaramaz; rakibin kaldırışını oku.
+- Tur 20 saniyeyi geçerse sis köprüyü iki yandan daraltır; kenardan düşen turu kaybeder.
+
+## Modlar
+
+- **Tek oyuncu:** bota karşı; Kolay, Normal, Zor
+- **İki kişi:** aynı klavyede
+- **Seri:** her iki galibiyette rakip güçlenir; en iyi seri kaydedilir
+- **İzle:** bot bota karşı
+
+## Kontroller
+
+| Eylem | 1. oyuncu | 2. oyuncu |
+|---|---|---|
+| Yürü | A / D | ← / → |
+| İleri adım | W | ↑ |
+| Geri adım | S | ↓ |
+| Vur | F ya da Boşluk | Enter ya da L |
+
+Tek oyuncuda oklar ve Enter da 1. oyuncuyu sürer. Esc ya da P duraklatır. Oyun kolu da desteklenir (gerçek kolla denenmedi).
+
+## Yerelde çalıştırma
+
+```
+python -m http.server 8768 --bind 127.0.0.1
+```
+
+Sonra tarayıcıda `http://127.0.0.1:8768/` adresini aç. Testler: `node tests/test.js`
+
+## Yapı
+
+- `mantik.js`: saf oyun mantığı (düello, sis, tur ve maç akışı, bot); tohumlu ve belirlenimci
+- `oyun.js`: görünüm, ses (WebAudio), girdi, menü, kayıt
+- `tests/`, `tools/`: mantık testleri, tarayıcıda tuş testi, oyuncu profilleri, ölçüm araçları
+- `DURUM.md`: durum, `DEGERLENDIRME.md`: değerlendirme, `REKABET.md`: rakip incelemesi
+
+## Bilinen eksikler
+
+Prototip. Kolay bot rastgele tuşa basan ya da sürekli vuran oyuncuyu yeniyor; yeni başlayan için ilk maçlar zor olabilir.
+Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
+
+## Sürüm
+
+- `v0.1.0`: ilk sürüm. Tek oyuncu (üç zorluk), iki kişi, seri ve izle modları.
+
+## Lisans
+
+MIT. Bkz. [LICENSE](LICENSE).

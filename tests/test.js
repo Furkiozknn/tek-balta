@@ -1,0 +1,135 @@
+// Balta düellosu mantık testleri: node tests/test.js
+'use strict';
+const B = require('../mantik.js');
+const C = B.C;
+let passed = 0, failed = 0;
+function ok(c, m) { if (!c) throw new Error(m); }
+function test(name, fn) { try { fn(); passed++; console.log('GECTI  ' + name); } catch (e) { failed++; console.log('KALDI  ' + name + ': ' + e.message); } }
+const N0 = { move: 0 };
+function duo() { return new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'] }); }
+function run(g, sec, fn) { for (let i = 0; i < Math.round(sec * 60); i++) { g.step(1 / 60, fn ? fn(g, i) : [N0, N0]); g.drain(); } }
+function place(g, gap) { const m = B.STAGE / 2; g.f[0].x = m - gap / 2; g.f[1].x = m + gap / 2; }
+
+test('menzilde_vurus_oldurur', () => {
+  const g = duo(); place(g, C.reach - 10);
+  run(g, 0.5, (g, i) => [i === 0 ? { hit: true } : N0, N0]);
+  ok(g.f[0].score === 1 && g.phase === 'end' && g.f[1].st === 'olu', 'olmedi');
+});
+
+test('menzil_disi_iskalar_ve_toparlanir', () => {
+  const g = duo(); place(g, C.reach + 30);
+  let whiff = false;
+  for (let i = 0; i < 30; i++) { g.step(1 / 60, [i === 0 ? { hit: true } : N0, N0]); if (g.drain().some(e => e.type === 'whiff')) whiff = true; }
+  ok(whiff && g.f[0].st === 'toparla' && g.f[1].score === 0 && g.f[0].score === 0, 'iskalamadi');
+});
+
+test('kaldiris_suresi_ve_toparlanma', () => {
+  const g = duo(); place(g, C.reach + 30);
+  g.step(1 / 60, [{ hit: true }, N0]);
+  run(g, C.windup - 0.03);
+  ok(g.f[0].st === 'kaldir', 'erken vurdu');
+  run(g, 0.05 + C.active);
+  ok(g.f[0].st === 'toparla', 'toparlanmada degil');
+  run(g, C.recover);
+  ok(g.f[0].st === 'hazir', 'toparlanmadi');
+});
+
+test('erken_geri_adim_kurtarir_gec_kurtarmaz', () => {
+  // menzil sınırında: kaldırışın başında geri adım kurtarır
+  const g = duo(); place(g, C.reach - 4);
+  run(g, 0.6, (g, i) => [i === 0 ? { hit: true } : N0, i === 2 ? { back: true } : N0]);
+  ok(g.f[1].score === 0 && g.f[0].score === 0, 'erken geri adim kurtarmadi');
+  // menzilin derininde ve son anda: kurtarmaz
+  const h = duo(); place(h, C.reach - 30);
+  const late = Math.round((C.windup - 0.04) * 60);
+  run(h, 0.6, (g, i) => [i === 0 ? { hit: true } : N0, i === late ? { back: true } : N0]);
+  ok(h.f[0].score === 1, 'gec geri adim kurtardi');
+});
+
+test('geri_adim_karsi_pencere_hizli_ve_hamleli', () => {
+  const g = duo(); place(g, 200);
+  run(g, C.backT + 0.03, (g, i) => [i === 0 ? { back: true } : N0, N0]);
+  ok(g.f[0].win > 0, 'pencere acilmadi');
+  const x0 = g.f[0].x;
+  g.step(1 / 60, [{ hit: true }, N0]); g.drain();
+  ok(g.f[0].fast === true, 'hizli degil');
+  run(g, C.fastWindup + 0.01);
+  ok(g.f[0].st === 'vur' || g.f[0].st === 'toparla', 'hizli kaldiris surmedi');
+  ok(g.f[0].x - x0 > C.lunge * 0.9, 'hamle yok ' + (g.f[0].x - x0).toFixed(0));
+  ok(g.f[0].stats.counters === 1, 'sayilmadi');
+});
+
+test('pencere_kapaninca_normal_kaldiris', () => {
+  const g = duo(); place(g, 250);
+  run(g, C.backT + C.window + 0.05, (g, i) => [i === 0 ? { back: true } : N0, N0]);
+  g.step(1 / 60, [{ hit: true }, N0]);
+  ok(g.f[0].fast === false, 'pencere kapali ama hizli');
+});
+
+test('iskalayan_cezalandirilir', () => {
+  const g = duo(); place(g, C.reach + 25);
+  // 1 ıskalar; 2 vuruş inince adım atıp vurur
+  const strikeEnd = Math.round((C.windup + C.active) * 60) + 1;
+  run(g, 1.4, (g, i) => [i === 0 ? { hit: true } : N0, i === strikeEnd ? { step: true } : (g.f[1].st === 'hazir' && i > strikeEnd + 5 && !g.f[1]._v ? (g.f[1]._v = 1, { hit: true }) : N0)]);
+  ok(g.f[1].score === 1, 'ceza tutmadi');
+});
+
+test('cifte_olum', () => {
+  const g = duo(); place(g, C.reach - 10);
+  run(g, 0.5, (g, i) => [i === 0 ? { hit: true } : N0, i === 0 ? { hit: true } : N0]);
+  ok(g.f[0].score === 0 && g.f[1].score === 0 && g.roundWinner === -1, 'cifte degil');
+  run(g, C.pause + 0.1);
+  ok(g.round === 2 && g.phase === 'duel', 'yeni tur yok');
+});
+
+test('kenardan_dusen_kaybeder_ve_sis_daralir', () => {
+  const g = duo(); g.f[0].x = 10;
+  run(g, 0.5, () => [{ move: -1 }, N0]);
+  ok(g.f[1].score === 1 && g.f[0].st === 'dus', 'dusmedi');
+  const h = duo();
+  run(h, C.fogAt + 3);
+  ok(h.edgeL > 30 && h.edgeR < B.STAGE - 30, 'sis daralmadi');
+});
+
+test('govdeler_gecemez', () => {
+  const g = duo(); place(g, 60);
+  run(g, 2, () => [{ move: 1 }, { move: 1 }]);
+  ok(g.gap() >= C.half * 2 - 0.01, 'gectiler');
+});
+
+test('bes_balta_mac_biter', () => {
+  const g = duo();
+  for (let k = 0; k < 5; k++) { place(g, C.reach - 10); run(g, 0.4, (g, i) => [i === 0 ? { hit: true } : N0, N0]); run(g, C.pause + 0.05); }
+  ok(g.state === 'over' && g.winner === 0 && g.f[0].score === 5, 'bitmedi ' + g.f[0].score);
+});
+
+test('ayni_tohum_ayni_mac', () => {
+  const a = new B.Game({ seed: 8, ctrl: ['bot', 'bot'] }), b = new B.Game({ seed: 8, ctrl: ['bot', 'bot'] });
+  run(a, 20); run(b, 20);
+  ok(a.f[0].x === b.f[0].x && a.f[0].score === b.f[0].score && a.round === b.round, 'farkli');
+});
+
+test('bot_maclari_biter_ve_zorluk_sirali', () => {
+  let w = 0;
+  for (let s = 1; s <= 20; s++) {
+    const g = new B.Game({ seed: s, ctrl: ['bot', 'bot'], skill: [2, 0] });
+    let n = 0; while (g.state === 'play' && n < 60 * 600) { g.step(1 / 60); g.drain(); n++; }
+    ok(g.state === 'over', 'bitmedi');
+    for (const f of g.f) ok(isFinite(f.x), 'konum bozuk');
+    if (g.winner === 0) w++;
+  }
+  ok(w >= 15, 'zor kolayi yenmeli ' + w);
+});
+
+test('surekli_vuran_normal_bota_yenilir', () => {
+  let w = 0;
+  for (let s = 1; s <= 10; s++) {
+    const g = new B.Game({ seed: s, ctrl: ['oyuncu1', 'bot'], skill: [1, 1] });
+    let n = 0; while (g.state === 'play' && n < 60 * 600) { g.step(1 / 60, [g.gap() < C.reach + 20 ? { hit: true } : { move: 1 }, null]); g.drain(); n++; }
+    if (g.winner === 0) w++;
+  }
+  ok(w <= 2, 'spam kazaniyor ' + w);
+});
+
+console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);
+process.exit(failed ? 1 : 0);
