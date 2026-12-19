@@ -23,6 +23,14 @@
     roundsToWin: 5,
     pause: 1.6,                      // tur arası
   };
+  // Silahlar: menzil uzadıkça kaldırış ve toparlanma yavaşlar. walk/step yürüme ve ileri adımı ölçekler.
+  // min: bu mesafeden yakına vuruş işlemez (mızrağın dibi kör). Kaldırış en az 0,26 sn: insan tepkisiyle kaçılabilsin.
+  // Denge bot-bot ölçüldü (tools/silah.js): her eşleşme Normal ve Zor'da yaklaşık %35–65.
+  const WEAPONS = [
+    { id: 'balta', ad: 'Balta', reach: 88, windup: 0.26, recover: 0.46, fastWindup: 0.16, lunge: 72, walk: 1, step: 1 },
+    { id: 'mizrak', ad: 'Mızrak', reach: 106, min: 56, windup: 0.36, recover: 0.66, fastWindup: 0.23, lunge: 58, walk: 0.85, step: 0.85 },
+    { id: 'kilic', ad: 'Kılıç', reach: 74, windup: 0.26, recover: 0.32, fastWindup: 0.15, lunge: 74, walk: 1.15, step: 1.2 },
+  ];
 
   function mulberry32(a) {
     return function () {
@@ -34,20 +42,21 @@
   }
 
   // durumlar: hazir | yuru | adim | geri | kaldir | vur | toparla | olu | dus
-  function fighter(side) {
-    return { side, x: 0, dir: side === 0 ? 1 : -1, st: 'hazir', t: 0, win: 0, cd: 0, vx: 0, score: 0, fast: false, walk: 0,
+  function fighter(side, w) {
+    return { side, w: WEAPONS[w] || WEAPONS[0], x: 0, dir: side === 0 ? 1 : -1, st: 'hazir', t: 0, win: 0, cd: 0, vx: 0, score: 0, fast: false, walk: 0,
       stats: { swings: 0, whiffs: 0, kills: 0, counters: 0, backsteps: 0, steps: 0, falls: 0 } };
   }
 
   class Game {
-    // opts: { seed, ctrl: ['oyuncu1'|'oyuncu2'|'bot', x2], skill: [0..2, 0..2] }
+    // opts: { seed, ctrl: ['oyuncu1'|'oyuncu2'|'bot', x2], skill: [0..2, 0..2], weapons: [0..2, 0..2] }
     constructor(opts = {}) {
       this.seed = opts.seed || 1;
       this.r = mulberry32(this.seed);
       this.ctrl = opts.ctrl || ['oyuncu1', 'bot'];
       this.skill = opts.skill || [1, 1];
       this.guard = opts.guard || [false, false];      // korkuluk (Kolay yardımı): bu taraf köprüden düşmez
-      this.f = [fighter(0), fighter(1)];
+      this.weapons = opts.weapons || [0, 0];
+      this.f = [fighter(0, this.weapons[0]), fighter(1, this.weapons[1])];
       this.events = [];
       this.round = 0; this.state = 'play'; this.winner = -1;
       this.bots = this.f.map((f, i) => this.ctrl[i] === 'bot' ? new Bot(this, i, this.skill[i]) : null);
@@ -106,25 +115,25 @@
           return;
         case 'adim': {
           const k = Math.min(1, f.t / C.stepT), prev = Math.min(1, (f.t - dt) / C.stepT);
-          f.x += fwd * C.stepD * (ease(k) - ease(prev));
+          f.x += fwd * C.stepD * f.w.step * (ease(k) - ease(prev));
           if (f.t >= C.stepT) this.toIdle(f);
           return;
         }
         case 'geri': {
           const k = Math.min(1, f.t / C.backT), prev = Math.min(1, (f.t - dt) / C.backT);
-          f.x -= fwd * C.backD * (smooth(k) - smooth(prev));          // ağır başlar: son anda tepkiyle kaçmak zor
-          if (f.t >= C.backT) { this.toIdle(f); f.win = C.window; this.emit('window', { side: f.side }); }
+          f.x -= fwd * C.backD * (f.w.back || 1) * (smooth(k) - smooth(prev));          // ağır başlar: son anda tepkiyle kaçmak zor
+          if (f.t >= C.backT) { this.toIdle(f); f.win = f.w.window || C.window; this.emit('window', { side: f.side }); }
           return;
         }
         case 'kaldir':
-          if (f.fast) { const k = Math.min(1, f.t / C.fastWindup), prev = Math.min(1, (f.t - dt) / C.fastWindup); f.x += fwd * C.lunge * (ease(k) - ease(prev)); }
-          if (f.t >= (f.fast ? C.fastWindup : C.windup)) { f.st = 'vur'; f.t = 0; f.hitDone = false; this.emit('strike', { side: f.side, fast: f.fast }); }
+          if (f.fast) { const k = Math.min(1, f.t / f.w.fastWindup), prev = Math.min(1, (f.t - dt) / f.w.fastWindup); f.x += fwd * f.w.lunge * (ease(k) - ease(prev)); }
+          if (f.t >= (f.fast ? f.w.fastWindup : f.w.windup)) { f.st = 'vur'; f.t = 0; f.hitDone = false; this.emit('strike', { side: f.side, fast: f.fast }); }
           return;
         case 'vur':
           if (f.t >= C.active) { f.st = 'toparla'; f.t = 0; if (!f.hitDone) { f.stats.whiffs++; this.emit('whiff', { side: f.side }); } }
           return;
         case 'toparla':
-          if (f.t >= C.recover) this.toIdle(f);
+          if (f.t >= f.w.recover) this.toIdle(f);
           return;
       }
       // hazir / yuru
@@ -141,7 +150,7 @@
       const m = inp.move || 0;
       f.walk = m;
       f.st = m ? 'yuru' : 'hazir';
-      f.x += fwd * m * (m > 0 ? C.walkF : C.walkB) * dt;
+      f.x += fwd * m * (m > 0 ? C.walkF : C.walkB) * f.w.walk * dt;
     }
     toIdle(f) { f.st = 'hazir'; f.t = 0; f.cd = C.stepCd; }
 
@@ -150,7 +159,7 @@
       const hits = [false, false];
       for (let i = 0; i < 2; i++) {
         const a = this.f[i], b = this.f[1 - i];
-        if (a.st === 'vur' && !a.hitDone && g <= C.reach && b.st !== 'olu' && b.st !== 'dus') hits[i] = true;
+        if (a.st === 'vur' && !a.hitDone && g <= a.w.reach && g >= (a.w.min || 0) && b.st !== 'olu' && b.st !== 'dus') hits[i] = true;
       }
       if (hits[0] && hits[1]) {
         for (const f of this.f) { f.hitDone = true; f.st = 'olu'; f.t = 0; }
@@ -201,28 +210,35 @@
       this.focus = [0.45, 0.7, 1][skill];             // dikkat: dalgınken tehlikeyi görmez, menzile yürür
       this.reset();
     }
-    reset() { this.seen = {}; this.plan = null; this.t = 0; this.want = 0.0; this.prefer = C.reach + 20 + this.g.r() * 30; this.myWind = false; if (this.backRate === undefined) { this.backRate = 0.3; this.pokeRate = 0.3; } }
+    reset() { this.seen = {}; this.plan = null; this.t = 0; this.want = 0.0; this.prefer = (this.g.f[this.side].w.reach + this.g.f[1 - this.side].w.reach) / 2 + 20 + this.g.r() * 30; this.myWind = false; if (this.backRate === undefined) { this.backRate = 0.3; this.pokeRate = 0.3; } }
     think(dt) {
       const g = this.g, me = g.f[this.side], op = g.f[1 - this.side];
       const out = { move: 0, step: false, back: false, hit: false };
+      const R = me.w.reach, OR = op.w.reach, mw = me.w, ow = op.w;   // benim ve rakibin silahı
       // rakibin geri adım eğilimini öğren: benim kaldırışıma geri adımla mı cevap verdi?
       if (me.st === 'kaldir' && !this.myWind) { this.myWind = true; this.answered = false; }
       if (this.myWind && !this.answered && op.st === 'geri') { this.answered = true; this.backRate = this.backRate * 0.7 + 0.3; }
       if (this.myWind && me.st === 'toparla') { if (!this.answered) this.backRate *= 0.8; this.myWind = false; }
       // rakibin menzil sınırından vurma eğilimini öğren
       const opWind = op.st === 'kaldir';
-      if (opWind && !this.opWind) { const al = [0.15, 0.25, 0.35][this.skill]; this.pokeRate = this.pokeRate * (1 - al) + al * (g.gap() > C.reach - 6 ? 1 : 0); }
+      if (opWind && !this.opWind) { const al = [0.15, 0.25, 0.35][this.skill]; this.pokeRate = this.pokeRate * (1 - al) + al * (g.gap() > OR - 6 ? 1 : 0); }
       this.opWind = opWind;
       // plan: ileri adım bitince hemen vur
-      if (this.plan === 'adimvur' && (me.st === 'hazir' || me.st === 'yuru')) { this.plan = null; if (g.gap() <= C.reach + 4) { out.hit = true; return out; } }
+      if (this.plan === 'adimvur' && (me.st === 'hazir' || me.st === 'yuru')) { this.plan = null; if (g.gap() <= R + 4) { out.hit = true; return out; } }
       if (me.st !== 'hazir' && me.st !== 'yuru') return out;
       const gap = g.gap();
+      // uzun silahın dibi kör: rakip çok yakınsa önce açıl
+      if (mw.min && gap < mw.min + 6) {
+        const room0 = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
+        if (me.cd <= 0 && room0 > C.backD + 8 && g.r() < 0.5 + 0.25 * this.skill) out.back = true; else out.move = room0 > 30 ? -1 : 0;
+        return out;
+      }
       // dalgınlık: arada bir dikkat dağılır; o sürede yalnız yürür ve gelişigüzel vurur
       this.ft = (this.ft || 0) - dt;
       if (this.ft <= 0) { this.ft = 0.6 + g.r() * 0.8; this.alert = g.r() < this.focus; }
       if (!this.alert && !(this.skill >= 1 && (op.st === 'kaldir' || op.st === 'toparla'))) {   // Normal belirgin hareketi yine görür
-        if (g.r() < this.mistake * dt * 1.5 && gap < C.reach + 40) { out.hit = true; return out; }
-        out.move = gap > C.reach - 20 ? 1 : 0; return out;
+        if (g.r() < this.mistake * dt * 1.5 && gap < R + 40) { out.hit = true; return out; }
+        out.move = gap > R - 20 ? 1 : 0; return out;
       }
       // rakibin durumunu tepki gecikmesiyle "görür"
       const key = op.st + ':' + (op.st === 'kaldir' ? 1 : 0);
@@ -230,73 +246,73 @@
       const seenLong = g.rt - this.seenAt >= this.react;
       const r = g.r();
       // karşı pencere açıksa ve rakip toparlanıyorsa ya da menzildeyse vur
-      if (me.win > 0 && gap <= C.reach + C.lunge + 6 && (op.st === 'toparla' || op.st === 'vur' || op.st === 'kaldir' && !op.fast)) { out.hit = true; return out; }
+      if (me.win > 0 && gap <= R + mw.lunge + 6 && (op.st === 'toparla' || op.st === 'vur' || op.st === 'kaldir' && !op.fast)) { out.hit = true; return out; }
       // önceden okunan geri adımdan sonra: rakip pencereye yürüdüyse karşı atak
-      if (this.plan === 'karsi') { if (me.win > 0 && gap <= C.reach + C.lunge - 6 && op.st !== 'geri') { this.plan = null; out.hit = true; return out; } if (me.win <= 0 && me.st !== 'geri') this.plan = null; }
+      if (this.plan === 'karsi') { if (me.win > 0 && gap <= R + mw.lunge - 6 && op.st !== 'geri') { this.plan = null; out.hit = true; return out; } if (me.win <= 0 && me.st !== 'geri') this.plan = null; }
       // rakip kaldırıyor ve menzildeyse: geri adım (tepki süresi geçince)
       if (op.st === 'kaldir' && seenLong) {
-        const left = (op.fast ? C.fastWindup : C.windup) - op.t;
+        const left = (op.fast ? ow.fastWindup : ow.windup) - op.t;
         const room = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
-        if (gap <= C.reach + C.stepD * 0.6 && left > 0.05 && room > C.backD + 8) { out.back = true; return out; }
+        if (gap <= OR + C.stepD * 0.6 && left > 0.05 && room > C.backD + 8) { out.back = true; return out; }
       }
       // rakip kaldırıyor ama menzil dışındayım: ıskalayacak, yerimde bekle (vuruş anında cezalandıracağım)
-      if (op.st === 'kaldir' && gap > C.reach + 2) { this.punish = true; out.move = 0; return out; }
+      if (op.st === 'kaldir' && gap > OR + 2 + (op.fast ? ow.lunge : 0)) { this.punish = true; out.move = 0; return out; }
       if (this.punish && op.st === 'toparla') {                 // balta indi ve ıskaladı: şimdi gir
         this.punish = false;
-        if (gap <= C.reach - 4) { out.hit = true; return out; }
-        if (gap <= C.reach + C.stepD - 6 && me.cd <= 0 && g.r() < [0.2, 0.8, 0.95][this.skill]) { this.plan = 'adimvur'; out.step = true; return out; }
+        if (gap <= R - 4) { out.hit = true; return out; }
+        if (gap <= R + C.stepD * mw.step - 6 && me.cd <= 0 && g.r() < [0.2, 0.8, 0.95][this.skill]) { this.plan = 'adimvur'; out.step = true; return out; }
       }
       if (op.st !== 'kaldir' && op.st !== 'vur') this.punish = false;
       // rakip karşı penceresindeyse: iyi bot ona yem olmaz (pencere menzili dışında bekler)
       if (op.win > 0 && op.st !== 'kaldir') {
         if (this.respect === undefined) this.respect = g.r() < [0.1, 0.4, 0.9][this.skill];
-        if (this.respect) { out.move = gap < C.reach + C.lunge + 10 ? -1 : 0; return out; }
+        if (this.respect) { out.move = gap < OR + ow.lunge + 10 ? -1 : 0; return out; }
       } else this.respect = undefined;
       // rakip toparlanıyorsa: yaklaşıp cezalandır (kolay bot çoğu zaman fırsatı kaçırır)
       if (op.st !== 'toparla') this.punishOk = undefined;
       else if (this.punishOk === undefined) this.punishOk = g.r() < [0.3, 0.6, 1][this.skill];
       if (op.st === 'toparla' && seenLong && this.punishOk) {
-        const left = C.recover - op.t;
-        if (gap <= C.reach - 2 && left > C.windup * 0.8) { out.hit = true; return out; }
-        if (gap <= C.reach + C.stepD && left > C.windup + C.stepT * 0.7) { out.step = true; return out; }
+        const left = ow.recover - op.t;
+        if (gap <= R - 2 && left > mw.windup * 0.8) { out.hit = true; return out; }
+        if (gap <= R + C.stepD * mw.step && left > mw.windup + C.stepT * 0.7) { out.step = true; return out; }
         out.move = 1; return out;
       }
       const behind = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
       const opBehind = op.dir > 0 ? op.x - g.edgeL : g.edgeR - op.x;
       const opIn = op.st === 'adim' || (op.st === 'yuru' && op.walk > 0);
       // okuma: rakip menzil sınırına geliyor, önceden geri adım at ve pencereyi kullan
-      if (me.cd <= 0 && behind > C.backD + 12 && gap > C.reach - 8 && gap < C.reach + 26 && (opIn || op.st === 'hazir') && r < this.read * dt * (opIn ? 1.6 : 0.5)) { this.plan = 'karsi'; out.back = true; return out; }
+      if (me.cd <= 0 && behind > C.backD + 12 && gap > OR - 8 && gap < OR + 26 && (opIn || op.st === 'hazir') && r < this.read * dt * (opIn ? 1.6 : 0.5)) { this.plan = 'karsi'; out.back = true; return out; }
       // rakip menzile giriyor: vuruş anında menzilde olacak mı?
-      const willGap = gap - (opIn ? (op.st === 'adim' ? C.stepD * 0.5 : C.walkF * C.windup) : 0);
-      if (seenLong && opIn && willGap <= C.reach - 4 && r < this.greed * dt) { out.hit = true; return out; }
+      const willGap = gap - (opIn ? (op.st === 'adim' ? C.stepD * ow.step * 0.5 : C.walkF * ow.walk * mw.windup) : 0);
+      if (seenLong && opIn && willGap <= R - 4 && r < this.greed * dt) { out.hit = true; return out; }
       // menzilde hazır rakip: vur (rakip geri adım atabilir; risk)
-      if (gap <= C.reach - 6 && op.st !== 'geri' && r < this.greed * dt * 0.6) { out.hit = true; return out; }
+      if (gap <= R - 6 && op.st !== 'geri' && r < this.greed * dt * 0.6) { out.hit = true; return out; }
       // alan vuruşu: menzil sınırında ve rakip öne gelmeye meyilli (rakip geri adımcıysa az)
       const safe = 1 - Math.min(0.9, this.backRate * (this.skill >= 1 ? 1 : 0.3));
-      if (gap > C.reach - 6 && gap <= C.reach + 14 && r < this.poke * dt * (opIn ? 1.5 : 0.4) * safe) { out.hit = true; return out; }
+      if (gap > R - 6 && gap <= R + 14 && r < this.poke * dt * (opIn ? 1.5 : 0.4) * safe) { out.hit = true; return out; }
       // derin saldırı: ileri adım + vuruş (geri adımcıya karşı)
       if (this.skill >= 1 && me.cd <= 0 && (op.st === 'hazir' || op.st === 'yuru' && op.walk <= 0)) {
-        if (me.cd <= 0 && gap > C.reach && gap <= C.reach + C.stepD - 8 && r < dt * (0.4 + this.backRate * 1.6) * (this.skill === 2 ? 1.3 : 0.8) * (1 - Math.min(0.9, this.pokeRate * (this.skill === 2 ? 1.2 : 0.6)))) { this.plan = 'adimvur'; out.step = true; return out; }
+        if (me.cd <= 0 && gap > R && gap <= R + C.stepD * mw.step - 8 && r < dt * (0.4 + this.backRate * 1.6) * (this.skill === 2 ? 1.3 : 0.8) * (1 - Math.min(0.9, this.pokeRate * (this.skill === 2 ? 1.2 : 0.6)))) { this.plan = 'adimvur'; out.step = true; return out; }
       }
       // hata: rastgele vuruş
-      if (r < this.mistake * dt && gap < C.reach + 50) { out.hit = true; return out; }
+      if (r < this.mistake * dt && gap < R + 50) { out.hit = true; return out; }
       // kenara sıkıştıysa öne atıl
-      if (behind < 40 && gap > C.reach + 10 && me.cd <= 0) { out.step = true; return out; }
+      if (behind < 40 && gap > R + 10 && me.cd <= 0) { out.step = true; return out; }
       // mesafe ayarı: zamanla sabırsızlanır; rakip kenardaysa baskı kurar
       this.t -= dt;
       if (this.t <= 0) {
         this.t = 0.25 + g.r() * 0.5;
         const imp = Math.min(40, g.rt * 3);
-        this.prefer = C.reach + 18 + g.r() * 40 - imp - (opBehind < 90 ? 20 : 0);
+        this.prefer = (R + OR) / 2 + 18 + g.r() * 40 - imp - (opBehind < 90 ? 20 : 0);
         this.bait = g.r() < 0.15 * (this.skill + 1);
       }
-      if (this.bait && gap > C.reach + 4 && gap < C.reach + 30) { out.move = 1; return out; }
+      if (this.bait && gap > R + 4 && gap < R + 30) { out.move = 1; return out; }
       if (gap > this.prefer + 8) out.move = 1;
       else if (gap < this.prefer - 8 && behind > 60) out.move = -1;
-      if (gap < C.reach - 30 && op.st === 'hazir' && behind > 80 && r < 2 * dt) out.back = true;
+      if (gap < R - 30 && op.st === 'hazir' && behind > 80 && r < 2 * dt) out.back = true;
       return out;
     }
   }
 
-  return { STAGE, C, Game, Bot, mulberry32 };
+  return { STAGE, C, WEAPONS, Game, Bot, mulberry32 };
 }));

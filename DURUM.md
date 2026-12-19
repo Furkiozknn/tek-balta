@@ -1,6 +1,6 @@
 # Tek Balta: durum
 
-v0.1.0 yayında (2026-12-18). v0.1.1 hazır (2026-12-19): Kolay zayıfladı (korkuluk, dalgın bot), Normal yumuşadı. Yayını ana oturum yapar.
+v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, dalgın bot), Normal yumuşadı. v0.2.0 hazır (2026-12-19): üç silah. Yayını ana oturum yapar.
 
 ## Dosyalar
 
@@ -9,7 +9,8 @@ v0.1.0 yayında (2026-12-18). v0.1.1 hazır (2026-12-19): Kolay zayıfladı (kor
 | `index.html` | Giriş sayfası. Bağımlılık yok, doğrudan tarayıcıda açılır. |
 | `mantik.js` | Saf mantık modülü (`BD`): düello, sis, tur ve maç akışı, bot. Tohumlu ve belirlenimci. |
 | `oyun.js` | Görünüm (320×180 dünya, 4 kat büyütme), WebAudio, klavye ve kol girdisi, menü, kayıt. |
-| `tests/test.js` | `node tests/test.js`: 15 mantık testi. |
+| `tests/test.js` | `node tests/test.js`: 17 mantık testi. |
+| `tools/silah.js` | Silah eşleşme tablosu: `node tools/silah.js [maç] [zorluk]`. |
 | `tools/profiller.js` | İnsan profilleri ile botlara karşı maç. |
 | `tools/botmac.js` | Bot ile bot maçları. |
 | `tools/girdi.js` | Gerçek tarayıcıda tuş testi (19). |
@@ -22,6 +23,17 @@ v0.1.0 yayında (2026-12-18). v0.1.1 hazır (2026-12-19): Kolay zayıfladı (kor
 
 ## Oyun
 
+- **Silahlar (v0.2.0):** menüde "Silahın" ve "Rakip / 2P silahı" seçilir; rakip için varsayılan Rastgele. Kolay rakip hep balta kullanır, çünkü Kolay ayarı baltayla ölçüldü.
+
+  | Silah | Menzil | Kaldırış | Toparlanma | Ayrıca |
+  |---|---|---|---|---|
+  | Balta | 88 | 0,26 sn | 0,46 sn | dengeli |
+  | Mızrak | 106 | 0,36 sn | 0,66 sn | dibi kör: 56'dan yakına işlemez; yavaş yürür |
+  | Kılıç | 74 | 0,26 sn | 0,32 sn | çevik: hızlı yürür, uzun ileri adım |
+
+  - Hiçbir silahın kaldırışı 0,26 sn'nin altında değil; insan tepkisiyle geri adım hep yetişebilsin.
+  - Bot iki silahın menzilini ayrı hesaplar: kendi saldırısı için kendi menzilini, kaçış için rakibinkini. Mızrakla rakip dibine girerse önce açılır.
+  - Ölüm satırı silaha göre: "mızrak kaldırırken vuruldu", "(kılıcın içine yürüdü)".
 - **Modlar:** tek oyuncu, iki kişi, seri (her 2 galibiyette rakip güçlenir), izle. Zorluk Kolay (köprüden düşmezsin) / Normal / Zor. Ses aç/kapa. Nasıl oynanır ekranı.
 - **Tuşlar:**
   - 1P: A/D yürü, W ileri adım, S geri adım, F ya da Boşluk vur.
@@ -34,6 +46,7 @@ v0.1.0 yayında (2026-12-18). v0.1.1 hazır (2026-12-19): Kolay zayıfladı (kor
   | Parametre | Ne yapar |
   |---|---|
   | `?mod=tek\|iki\|seri\|izle` | Doğrudan o modu açar |
+  | `?silah=0-2`, `?silah2=0-2` | 1P ve rakip silahı (balta, mızrak, kılıç) |
   | `?demo=1` | Bot ile bot |
   | `?tohum=N` | Rastgelelik tohumu |
   | `?ileri=sn` | Oyunu o kadar ileri sarar |
@@ -47,8 +60,8 @@ v0.1.0 yayında (2026-12-18). v0.1.1 hazır (2026-12-19): Kolay zayıfladı (kor
 
 | Ölçüm | Sonuç |
 |---|---|
-| Mantık testleri | 15/0 |
-| Tarayıcı tuş testleri | 19/0 |
+| Mantık testleri | 17/0 |
+| Tarayıcı tuş testleri | 19/0 (v0.2.0 ile yeniden) |
 | Kare işi (Intel UHD) | 0,96–2,4 ms, p99 ≤ 7,6 ms, 60 FPS |
 
 Profil ve bot sonuçları `DEGERLENDIRME.md` içinde.

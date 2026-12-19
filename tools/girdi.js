@@ -36,7 +36,7 @@ function check(c, m) { if (c) { ok++; console.log('GECTI  ' + m); } else { bad++
 
   // 1) menü -> tek oyuncu, 1P tuşları
   check(await ev('__tb.app.screen') === 'menu', 'acilis menu');
-  await ev('__tb.app.sel = 4'); const t0 = await ev('__tb.app.t'); await sleep(200);
+  await ev('__tb.app.sel = 6'); const t0 = await ev('__tb.app.t'); await sleep(200);
   check(await ev('__tb.app.t') > t0 + 0.1, 'zorluk satiri secili menu cizimi calisiyor');
   await ev('__tb.app.sel = 0');
   await tap('Enter'); await sleep(300);

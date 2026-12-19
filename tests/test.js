@@ -144,5 +144,34 @@ test('korkuluk_dusurmez', () => {
   ok(g.f[0].st !== 'dus' && g.f[1].score === 0, 'geri adimla dustu');
 });
 
+test('silah_menzilleri', () => {
+  const W = B.WEAPONS, mk = (w) => new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'], weapons: w });
+  const swing = (g) => run(g, 0.5, (g, i) => [i === 0 ? { hit: true } : N0, N0]);
+  let g = mk([1, 0]); place(g, W[1].reach - 4); swing(g);
+  ok(g.f[1].st === 'olu', 'mizrak uzaktan vurmadi');
+  g = mk([0, 0]); place(g, W[1].reach - 4); swing(g);
+  ok(g.f[1].st !== 'olu', 'balta mizrak mesafesinden vurdu');
+  g = mk([1, 0]); place(g, W[1].min - 10); swing(g);
+  ok(g.f[1].st !== 'olu', 'mizragin dibi kor degil');
+  g = mk([2, 0]); place(g, W[2].reach + 6); swing(g);
+  ok(g.f[1].st !== 'olu', 'kilic menzil disindan vurdu');
+  g = mk([2, 0]); place(g, W[2].reach - 4); swing(g);
+  ok(g.f[1].st === 'olu', 'kilic menzilde vurmadi');
+});
+
+test('silah_eslesmeleri_dengeli', () => {
+  // Zor bot-bot, taraflar yarı yarıya: hiçbir silah eşleşmesi 40 maçta %25'ten az ya da %75'ten çok kazanmasın
+  for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {
+    let wa = 0;
+    for (let s = 1; s <= 40; s++) {
+      const sw = s % 2 === 0;
+      const g = new B.Game({ seed: 1000 + s * 13, ctrl: ['bot', 'bot'], skill: [2, 2], weapons: sw ? [b, a] : [a, b] });
+      let n = 0; while (g.state === 'play' && n < 60 * 900) { g.step(1 / 60); g.drain(); n++; }
+      if (sw ? g.winner === 1 : g.winner === 0) wa++;
+    }
+    ok(wa >= 10 && wa <= 30, B.WEAPONS[a].ad + '-' + B.WEAPONS[b].ad + ' ' + wa + '/40');
+  }
+});
+
 console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);
 process.exit(failed ? 1 : 0);

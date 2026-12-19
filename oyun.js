@@ -20,7 +20,7 @@ const params = new URLSearchParams(location.search);
 
 // ------------------------------------------------------------------ kayıt
 const SAVE_KEY = 'tekbalta_v1';
-const save = (() => { const d = { zorluk: 1, ses: true, seriEnIyi: 0, oynanan: 0, galibiyet: 0 }; try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (j && typeof j === 'object') Object.assign(d, j); } catch (e) { } d.zorluk = [0, 1, 2].includes(d.zorluk) ? d.zorluk : 1; return d; })();
+const save = (() => { const d = { zorluk: 1, ses: true, seriEnIyi: 0, oynanan: 0, galibiyet: 0, silah: 0, silah2: 0 }; try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (j && typeof j === 'object') Object.assign(d, j); } catch (e) { } d.zorluk = [0, 1, 2].includes(d.zorluk) ? d.zorluk : 1; d.silah = [0, 1, 2].includes(d.silah) ? d.silah : 0; d.silah2 = [0, 1, 2, 3].includes(d.silah2) ? d.silah2 : 0; return d; })();
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
 
 // ------------------------------------------------------------------ ses
@@ -121,15 +121,25 @@ const MENU = [
   { id: 'iki', label: () => 'İki kişi', desc: 'aynı klavyede 1\'e 1' },
   { id: 'seri', label: () => 'Seri', desc: 'her galibiyette rakip güçlenir · en iyi seri: ' + save.seriEnIyi },
   { id: 'izle', label: () => 'İzle', desc: 'iki bot düello eder' },
+  { id: 'silah', label: () => 'Silahın: ' + B.WEAPONS[save.silah].ad, desc: () => WDESC[save.silah] },
+  { id: 'silah2', label: () => 'Rakip / 2P silahı: ' + (save.silah2 ? B.WEAPONS[save.silah2 - 1].ad : 'Rastgele'), desc: () => save.silah2 ? WDESC[save.silah2 - 1] : 'her maç başka silah (Kolay rakip hep balta)' },
   { id: 'zorluk', label: () => 'Zorluk: ' + ['Kolay', 'Normal', 'Zor'][save.zorluk], desc: () => ['dalgın rakip · köprüden düşmezsin', 'dikkatli rakip', 'okuyan rakip · yem olmaz'][save.zorluk] },
   { id: 'ses', label: () => 'Ses: ' + (save.ses ? 'Açık' : 'Kapalı'), desc: '' },
   { id: 'yardim', label: () => 'Nasıl oynanır', desc: '' },
 ];
+const WDESC = ['dengeli: orta menzil, orta hız', 'uzun menzil, yavaş kalkar · dibi kör: çok yakına işlemez', 'kısa menzil · çabuk toparlanır · çevik'];
+const WGEN = { balta: 'baltanın', mizrak: 'mızrağın', kilic: 'kılıcın' };       // "...içine yürüdü"
+const rnd3 = (r) => Math.floor(r() * 3);
 function newGame(mode, seed, skillOverride) {
   app.mode = mode;
   const sk = skillOverride !== undefined ? skillOverride : save.zorluk;
   const ctrl = { tek: ['oyuncu1', 'bot'], seri: ['oyuncu1', 'bot'], iki: ['oyuncu1', 'oyuncu2'], izle: ['bot', 'bot'] }[mode];
-  app.game = new B.Game({ seed: seed || (Math.random() * 1e9) | 0, ctrl, skill: mode === 'izle' ? [1, 2] : [1, sk], guard: [(mode === 'tek' || mode === 'seri') && sk === 0, false] });   // Kolay: korkuluk
+  seed = seed || (Math.random() * 1e9) | 0;
+  const wr = B.mulberry32(seed ^ 0x5bd1);
+  let w2 = save.silah2 ? save.silah2 - 1 : (mode === 'iki' ? rnd3(wr) : sk === 0 ? 0 : rnd3(wr));   // Kolay bot ayarı baltayla ölçüldü
+  if (params.has('silah2')) w2 = Number(params.get('silah2')) % 3;
+  const weapons = mode === 'izle' ? [rnd3(wr), rnd3(wr)] : [params.has('silah') ? Number(params.get('silah')) % 3 : save.silah, w2];
+  app.game = new B.Game({ seed, ctrl, weapons, skill: mode === 'izle' ? [1, 2] : [1, sk], guard: [(mode === 'tek' || mode === 'seri') && sk === 0, false] });   // Kolay: korkuluk
   app.skill = sk;
   app.screen = 'oyun'; app.paused = false; app.slow = 0; app.flash = 0; app.fx = []; app.reason = ''; app.endT = 0; app.ghosts = [];
   app.count = 1.1; app.lastRound = 0; pressed.clear();          // menüyü açan tuş ilk vuruş sayılmasın
@@ -178,12 +188,14 @@ function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX -
 cv.addEventListener('mousedown', e => { Audio.init(); const [x, y] = toWorld(e); uiClick(x, y); });
 cv.addEventListener('mousemove', e => { if (app.screen !== 'menu') return; const [x, y] = toWorld(e); const i = menuHit(x, y); if (i >= 0) app.sel = i; });
 
-const MY0 = 300, MSTEP = 50;
+const MY0 = 290, MSTEP = 41;
 function menuHit(x, y) { for (let i = 0; i < MENU.length; i++) if (Math.abs(y - (MY0 + i * MSTEP)) < 21 && Math.abs(x - 640) < 220) return i; return -1; }
 function menuDo(i) {
   const m = MENU[i]; Audio.ui();
   if (['tek', 'iki', 'izle'].includes(m.id)) newGame(m.id);
   else if (m.id === 'seri') { app.streak = 0; newGame('seri', 0, 0); }
+  else if (m.id === 'silah') { save.silah = (save.silah + 1) % 3; writeSave(); }
+  else if (m.id === 'silah2') { save.silah2 = (save.silah2 + 1) % 4; writeSave(); }
   else if (m.id === 'zorluk') { save.zorluk = (save.zorluk + 1) % 3; writeSave(); }
   else if (m.id === 'ses') { save.ses = !save.ses; writeSave(); Audio.apply(); }
   else if (m.id === 'yardim') app.screen = 'yardim';
@@ -243,8 +255,9 @@ function handleEvents() {
       case 'window': Audio.window(); break;
       case 'kill': {
         Audio.kill(); blood(e.x, e.side); app.slow = 0.55; app.flash = 0.07; app.shake = 5;
-        const how = STATE_TR[e.victimState] || '';
-        app.reason = `${name(e.victim)} ${how} vuruldu` + (e.counter ? ' · karşı atak!' : '') + (e.victimState === 'adim' || e.victimState === 'yuru' ? ' (baltanın içine yürüdü)' : e.victimState === 'toparla' ? ' (ıskalamanın bedeli)' : '');
+        const vw = g.f[e.victim].w, kw = g.f[e.side].w;
+        const how = e.victimState === 'kaldir' ? vw.ad.toLocaleLowerCase('tr') + ' kaldırırken' : (STATE_TR[e.victimState] || '');
+        app.reason = `${name(e.victim)} ${how} vuruldu` + (e.counter ? ' · karşı atak!' : '') + (e.victimState === 'adim' || e.victimState === 'yuru' ? ` (${WGEN[kw.id]} içine yürüdü)` : e.victimState === 'toparla' ? ' (ıskalamanın bedeli)' : '');
         break;
       }
       case 'double': Audio.double(); app.slow = 0.6; app.flash = 0.1; app.reason = 'İki balta aynı anda indi: tur yeniden.'; banner('ÇİFTE ÖLÜM', PAL.kan, 1.4); break;
@@ -275,7 +288,7 @@ function update(dt) {
   for (const gh of app.ghosts) gh.t += dt; app.ghosts = app.ghosts.filter(g => g.t < 0.2);
   if (app.screen !== 'oyun') {
     pressed.clear();
-    if (!app.menuGame || app.menuGame.state !== 'play') app.menuGame = new B.Game({ seed: (Math.random() * 1e6) | 0, ctrl: ['bot', 'bot'], skill: [1, 2] });
+    if (!app.menuGame || app.menuGame.state !== 'play') app.menuGame = new B.Game({ seed: (Math.random() * 1e6) | 0, ctrl: ['bot', 'bot'], skill: [1, 2], weapons: [rnd3(Math.random), rnd3(Math.random)] });
     app.menuGame.step(dt); app.menuGame.drain();
     return;
   }
@@ -321,13 +334,13 @@ function drawFighter(f, g) {
   if (st === 'yuru') crouch = Math.abs(Math.sin(app.t * 12));
   if (st === 'adim') { lean = 3; axeA = POSE.rest + 0.2; }
   if (st === 'geri') { lean = -3; axeA = POSE.rest - 0.3; }
-  if (st === 'kaldir') { const k = Math.min(1, t / (f.fast ? C.fastWindup : C.windup)); axeA = POSE.rest + (POSE.raised - POSE.rest) * (1 - (1 - k) * (1 - k)); lean = -2 * k; crouch = k; }
+  if (st === 'kaldir') { const k = Math.min(1, t / (f.fast ? f.w.fastWindup : f.w.windup)); axeA = POSE.rest + (POSE.raised - POSE.rest) * (1 - (1 - k) * (1 - k)); lean = -2 * k; crouch = k; }
   if (st === 'vur') { axeA = POSE.strike; lean = 5; crouch = 2; }
-  if (st === 'toparla') { const k = Math.min(1, t / C.recover); axeA = POSE.low + (POSE.rest - POSE.low) * Math.max(0, (k - 0.6) / 0.4); lean = 4 * (1 - k); crouch = 4 * (1 - k); }
+  if (st === 'toparla') { const k = Math.min(1, t / f.w.recover); axeA = POSE.low + (POSE.rest - POSE.low) * Math.max(0, (k - 0.6) / 0.4); lean = 4 * (1 - k); crouch = 4 * (1 - k); }
   if (st === 'olu') { drawDead(f); return; }
   if (st === 'dus') { const k = Math.min(1, t / 0.9); lx.globalAlpha = 1 - k; drawStanding(f, x, GROUND + k * k * 60, -4, POSE.raised, 0); lx.globalAlpha = 1; return; }
   // karşı pencere: ayak altında yanıp sönen kırmızı çizgi
-  if (f.win > 0) { const w = Math.max(2, Math.round(28 * f.win / C.window)); rect(x - w / 2, GROUND + 1, w, 2, PAL.kan); }   // daralan karşı penceresi
+  if (f.win > 0) { const w = Math.max(2, Math.round(28 * f.win / (f.w.window || C.window))); rect(x - w / 2, GROUND + 1, w, 2, PAL.kan); }   // daralan karşı penceresi
   drawStanding(f, x, GROUND, lean, axeA, crouch);
 }
 function drawStanding(f, x, gy, lean, ang, crouch) {
@@ -354,18 +367,28 @@ function drawStanding(f, x, gy, lean, ang, crouch) {
   const ux = Math.cos(ang) * d, uy = Math.sin(ang);
   const hand = [hx + ux * 9, sh + 2 + uy * 9];
   line(hx, sh + 2, hand[0], hand[1], body, 2);
-  // sap
-  const tip = [hand[0] + ux * 22, hand[1] + uy * 22];
-  line(hand[0] - ux * 3, hand[1] - uy * 3, tip[0], tip[1], PAL.kemikSoluk, 1);
-  // balta başı: sapın ucunda, savuruş yönüne bakan geniş ağız
+  const wid = f.w.id, shaft = wid === 'mizrak' ? 34 : wid === 'kilic' ? 4 : 22;
+  const tip = [hand[0] + ux * shaft, hand[1] + uy * shaft];
   const vx = -Math.sin(ang) * d, vy = Math.cos(ang);
   const P = (a, b) => [tip[0] + ux * a + vx * b, tip[1] + uy * a + vy * b];
   const raising = f.st === 'kaldir';
-  const kRaise = raising ? Math.min(1, f.t / (f.fast ? C.fastWindup : C.windup)) : 0;
-  const col = raising && kRaise > 0.35 && Math.floor(app.t * 24) % 2 === 0 ? PAL.kan : body;
-  poly([P(-5, 0), P(1, 0), P(3, 7), P(-8, 7)], col);
-  poly([P(-3, 0), P(0, 0), P(-1, -3)], body);      // arka diken
-  if (raising && kRaise > 0.6) { const q = P(-2, 9); rect(q[0] - 1, q[1] - 1, 3, 3, PAL.kan); }
+  const kRaise = raising ? Math.min(1, f.t / (f.fast ? f.w.fastWindup : f.w.windup)) : 0;
+  const col = raising && kRaise > 0.35 && Math.floor(app.t * 24) % 2 === 0 ? PAL.kan : body;   // kalkan silah kırmızı yanıp söner
+  if (wid === 'mizrak') {          // uzun sap, sivri temren
+    line(hand[0] - ux * 8, hand[1] - uy * 8, tip[0], tip[1], PAL.kemikSoluk, 1);
+    poly([P(0, -3), P(9, 0), P(0, 3)], col);
+    if (raising && kRaise > 0.6) { const q = P(4, 5); rect(q[0] - 1, q[1] - 1, 3, 3, PAL.kan); }
+  } else if (wid === 'kilic') {    // kısa kabza, düz ağız
+    line(hand[0] - ux * 3, hand[1] - uy * 3, tip[0], tip[1], PAL.kemikSoluk, 1);
+    line(tip[0] - vx * 3, tip[1] - vy * 3, tip[0] + vx * 3, tip[1] + vy * 3, body, 1);    // balçak
+    line(tip[0], tip[1], tip[0] + ux * 17, tip[1] + uy * 17, col, 2);
+    if (raising && kRaise > 0.6) { const q = P(9, 3); rect(q[0] - 1, q[1] - 1, 3, 3, PAL.kan); }
+  } else {                         // balta başı: sapın ucunda, savuruş yönüne bakan geniş ağız
+    line(hand[0] - ux * 3, hand[1] - uy * 3, tip[0], tip[1], PAL.kemikSoluk, 1);
+    poly([P(-5, 0), P(1, 0), P(3, 7), P(-8, 7)], col);
+    poly([P(-3, 0), P(0, 0), P(-1, -3)], body);      // arka diken
+    if (raising && kRaise > 0.6) { const q = P(-2, 9); rect(q[0] - 1, q[1] - 1, 3, 3, PAL.kan); }
+  }
 }
 function drawDead(f) {
   const x = px(f.x), d = f.dir;
@@ -417,7 +440,8 @@ function drawWorld(g) {
     for (const gh of app.ghosts) {
       const f = g.f[gh.side], x = px(f.x), k = 1 - gh.t / 0.2;
       lx.globalAlpha = k; lx.fillStyle = PAL.kemik;
-      for (let a = POSE.raised + 0.6; a < POSE.strike + 0.1; a += 0.05) { const r = 34; lx.fillRect(Math.round(x + f.dir * (5 + Math.cos(a) * r)), Math.round(GROUND - 30 + Math.sin(a) * r), 1, 1); }
+      const r = f.w.id === 'mizrak' ? 46 : f.w.id === 'kilic' ? 30 : 34;
+      for (let a = POSE.raised + 0.6; a < POSE.strike + 0.1; a += 0.05) { lx.fillRect(Math.round(x + f.dir * (5 + Math.cos(a) * r)), Math.round(GROUND - 30 + Math.sin(a) * r), 1, 1); }
       lx.globalAlpha = 1;
     }
     g.f.forEach(f => drawFighter(f, g));
@@ -436,6 +460,8 @@ function drawHud(g) {
   const n0 = name(0), n1 = name(1);
   text(n0, 40, 46, 26, PAL.kemik, 'left');
   text(n1, W - 40, 46, 26, PAL.kemik, 'right');
+  text(g.f[0].w.ad, 40, 118, 18, PAL.kemikSoluk, 'left');
+  text(g.f[1].w.ad, W - 40, 118, 18, PAL.kemikSoluk, 'right');
   for (let i = 0; i < C.roundsToWin; i++) { axeIcon(40 + i * 30, 70, i < g.f[0].score, PAL.kemik); axeIcon(W - 58 - i * 30, 70, i < g.f[1].score, PAL.kan); }
   if (app.mode === 'seri') text(`SERİ ${app.streak} · rakip ${['kolay', 'normal', 'zor'][app.skill]}`, 640, 46, 20, PAL.kemikSoluk);
   else if (app.mode !== 'iki' && app.mode !== 'izle') text(['KOLAY', 'NORMAL', 'ZOR'][app.skill], 640, 46, 18, PAL.kemikSoluk);
@@ -485,9 +511,10 @@ function drawHelp() {
     ['Geri adım', 'Ağır başlar: son anda değil, önceden at. Ayaktaki kırmızı çizgi = pencere.'],
     ['Karşı atak', 'Pencerede vurursan balta hızlı kalkar ve öne atılırsın.'],
     ['Köprü', 'Kenardan düşen kaybeder. 20 saniyeden sonra sis kenarlardan daralır.'],
-    ['Çifte ölüm', 'İki balta aynı anda inerse tur yeniden oynanır.'],
+    ['Çifte ölüm', 'İki vuruş aynı anda inerse tur yeniden oynanır.'],
+    ['Silahlar', 'Balta dengeli. Mızrak uzun ama yavaş, dibi kör. Kılıç kısa ama çabuk.'],
   ];
-  L.forEach((r, i) => { text(r[0], 190, 170 + i * 52, 22, PAL.kan, 'left'); text(r[1], 345, 170 + i * 52, 18, PAL.kemik, 'left'); });
+  L.forEach((r, i) => { text(r[0], 190, 160 + i * 46, 22, PAL.kan, 'left'); text(r[1], 345, 160 + i * 46, 18, PAL.kemik, 'left'); });
   text('1P: A/D yürü · W ileri adım · S geri adım · F/Boşluk vur', 640, 545, 18, PAL.kemikSoluk);
   text('2P: ←/→ yürü · ↑ ileri adım · ↓ geri adım · Enter/L vur', 640, 575, 18, PAL.kemikSoluk);
   text('Kol: çubuk/yön · A vur · X/LB geri adım · Y/RB ileri adım       Esc: geri', 640, 610, 16, PAL.kemikSoluk);

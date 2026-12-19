@@ -16,6 +16,7 @@ Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
 - **Geri adım** ağır başlar ama ardından kısa bir pencere açar: o pencerede vurursan balta hızlı kalkar ve öne atılırsın (karşı atak).
 - Iskalayan açık kalır. Sürekli vurmak işe yaramaz; rakibin kaldırışını oku.
 - Tur 20 saniyeyi geçerse sis köprüyü iki yandan daraltır; kenardan düşen turu kaybeder.
+- **Üç silah:** Balta dengelidir. Mızrak uzun menzillidir ama yavaş kalkar ve dibi kördür (çok yakına işlemez). Kılıç kısa menzillidir, çabuk toparlanır. Menüde "Silahın" ve "Rakip / 2P silahı" satırlarından seçilir; rakip için varsayılan Rastgele.
 
 ## Modlar
 
@@ -59,6 +60,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 
 - `v0.1.0`: ilk sürüm. Tek oyuncu (üç zorluk), iki kişi, seri ve izle modları.
 - `v0.1.1`: zorluk dengesi. Kolay bot zayıfladı ve Kolay'da köprüden düşülmüyor; Normal yumuşadı.
+- `v0.2.0`: üç silah (balta, mızrak, kılıç); rakibin silahı seçilebilir ya da rastgele gelir.
 
 ## Lisans
 

@@ -77,6 +77,18 @@ Karşı atak eşit zorlukta öldürmelerin yaklaşık %45'i.
 
 - Tepkisel geri adım (karşıcı profili) Normal ve Zor'da işe yaramıyor; tasarım gereği önceden okumak gerekiyor. Gerçek insanın bunu öğrenip öğrenmediği denenmedi.
 - Maçlar kısa (bot-bot medyan ~30 sn). Tür için normal sayılır, ama tek oyunculu içerik azdır: seri modu tek ilerleme.
+- v0.2.0'da üç silah eklendi (REKABET.md'deki "fiyata göre az içerik" şikâyeti; Nidhogg 2 de silahlarla genişledi). Silah dengesi bot-bot ölçüldü, insan eliyle denenmedi.
+  - 120 maç, taraflar yarı yarıya, ilk silahın kazanma sayısı:
+
+    | Eşleşme | Normal | Zor |
+    |---|---|---|
+    | Balta-Mızrak | 57 | 53 |
+    | Balta-Kılıç | 57 | 85 |
+    | Mızrak-Kılıç | 65 | 60 |
+
+  - En uç eşleşme: Zor'da Balta, Kılıç'a karşı yaklaşık %63–71 önde (tohuma göre değişiyor). Kılıç'ı küçük adımlarla güçlendirmek tutarlı sonuç vermedi; bot dinamiği gürültülü.
+  - Denenip bırakılan Kama (menzil 58–64, kaldırış 0,18–0,24): Zor bot 0,21 sn tepkiyle kaldırışa yetişemiyordu. Mızrağa karşı da 30 maçın 0–3'ünü ya da 27–30'unu kazanıyordu; arası ayarla bulunamadı.
+  - Profiller (balta-balta) v0.1.1 ile aynı. Tek fark: usta Normal'de 17 → 18, Zor'da 8 → 9 maç kazandı (20 maçta).
 
 ## Yapılmayan testler
 

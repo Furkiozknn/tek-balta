@@ -51,7 +51,7 @@ Steam fiyatı taban fiyattır. "?" işaretli değerler sayfada tutarsız çıkt�
 | Pencere görünür olmalı | geri adımdan sonra ayak altında daralan kırmızı çubuk, ses ve "KARŞI ATAK" yazısı |
 | Bot girdiyi okumasın | tepki 0,34 / 0,27 / 0,21 sn (insan aralığı). Zorluk karar kalitesinden gelir: öğrenme, yem olmama, ceza fırsatını kullanma |
 | "Neden öldüm?" | her ölümde tek satır: "RAKİP yürürken vuruldu (baltanın içine yürüdü)", "ıskalamanın bedeli", "karşı atak!" |
-| Az içerik şikâyeti | tek oyuncu, iki kişi, seri (rakip güçlenir), izle, 3 zorluk, maç sonu istatistiği |
+| Az içerik şikâyeti | tek oyuncu, iki kişi, seri (rakip güçlenir), izle, 3 zorluk, maç sonu istatistiği; v0.2.0'da üç silah (balta, mızrak, kılıç) |
 | Çevrimiçi risk | çevrimiçi yok; yerel iki kişi çekirdek |
 
 ## Ad
