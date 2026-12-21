@@ -49,7 +49,7 @@ Sonra tarayıcıda `http://127.0.0.1:8768/` adresini aç. Testler: `node tests/t
 - `mantik.js`: saf oyun mantığı (düello, sis, tur ve maç akışı, bot); tohumlu ve belirlenimci
 - `oyun.js`: görünüm, ses (WebAudio), girdi, menü, kayıt
 - `tests/`, `tools/`: mantık testleri, tarayıcıda tuş testi, oyuncu profilleri, ölçüm araçları
-- `DURUM.md`: durum, `DEGERLENDIRME.md`: değerlendirme, `REKABET.md`: rakip incelemesi
+- `DURUM.md`: durum
 
 ## Bilinen eksikler
 

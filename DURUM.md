@@ -19,7 +19,6 @@ v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, 
 | `tools/kilitli.sh` | Ortak kilitle çalıştırma. |
 | `tools/yayin_gorsel.py` | Yayın görselleri. |
 | `yayin-gorsel/` | kapak 630×500, ikon 512, afis 1280×640, ekran-1..4. |
-| `REKABET.md`, `DEGERLENDIRME.md` | Araştırma, ölçüm ve değerlendirme. |
 
 ## Oyun
 
@@ -64,7 +63,6 @@ v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, 
 | Tarayıcı tuş testleri | 19/0 (v0.2.0 ile yeniden) |
 | Kare işi (Intel UHD) | 0,96–2,4 ms, p99 ≤ 7,6 ms, 60 FPS |
 
-Profil ve bot sonuçları `DEGERLENDIRME.md` içinde.
 
 ## Test edilmeyen
 
