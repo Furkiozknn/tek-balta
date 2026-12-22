@@ -84,3 +84,7 @@ Yayından önce:
 ## Yedek
 
 `D:\Claude Code\oyunlar\_yedek\balta-duellosu_*_ilk-surum.zip`
+
+## Dokunmatik (v0.4.0, 22.12.2026)
+- `dokunmatik.js` dokunuşu klavye olayına çevirir; düğmeler oyun.js sonundaki `duzen` ile seçilir.
+- 844x390 ve dik ekran benzetiminde denendi; gerçek telefonda denenmedi.

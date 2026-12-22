@@ -608,5 +608,15 @@ if (params.has('bekle') && app.game) {         // ?bekle=kaldir|olum|pencere: o 
   window.__dondur = true;
 }
 if (params.get('sahne') === 'son' && app.game) { app.game.bots = [new B.Bot(app.game, 0, 2), new B.Bot(app.game, 1, 1)]; while (app.game.state === 'play') { app.game.step(1 / 60); } app.game.drain(); app.endT = 2; app.count = 0; app.banner = null; }
+// Telefon tuşları: yalnız oyun sırasında; duraklatınca Devam ve Menü.
+window.Dokunmatik({
+  cubuk: ['KeyA', 'KeyD', 'KeyW', 'KeyS'],
+  esikY: 0.6,   // yatay yürürken yanlışlıkla adım/eğilme olmasın
+  duzen: () => {
+    const g = app.game;
+    if (app.screen !== 'oyun' || !g || app.mode === 'izle' || g.state === 'over') return null;
+    return app.paused ? [{ ad: 'Devam', tus: 'Enter' }, { ad: 'Menü', tus: 'KeyM' }] : [{ ad: 'Vur', tus: 'KeyF' }, { ad: 'Fırlat', tus: 'KeyQ' }];
+  },
+});
 requestAnimationFrame(frame);
 })();

@@ -56,7 +56,7 @@ Sonra tarayıcıda `http://127.0.0.1:8768/` adresini aç. Testler: `node tests/t
 ## Bilinen eksikler
 
 Prototip. Kolay ile Normal arasında hâlâ belirgin fark var: sürekli vurmak Kolay'da kazandırır, Normal'de kazandırmaz (bot benzetimi; gerçek oyuncuyla denenmedi).
-Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
+Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnız telefon benzetiminde denendi.
 
 ## Sürüm
 
@@ -64,6 +64,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.1.1`: zorluk dengesi. Kolay bot zayıfladı ve Kolay'da köprüden düşülmüyor; Normal yumuşadı.
 - `v0.2.0`: üç silah (balta, mızrak, kılıç); rakibin silahı seçilebilir ya da rastgele gelir.
 - `v0.3.0`: ipli silah fırlatma (botlar da atar, eğilir ve boş eli cezalandırır); müzik ve menüde müzik ayarı.
+- `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 
 ## Lisans
 
