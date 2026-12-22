@@ -69,7 +69,7 @@
 .ortak button{font:inherit;color:#fff;background:rgba(22,25,36,.85);border:1.5px solid rgba(255,255,255,.45);border-radius:7px;min-width:32px;height:30px;padding:0 9px;cursor:pointer}
 .ortak span{min-width:64px;text-align:center;text-shadow:0 0 4px #000,0 0 4px #000}`;
       document.head.appendChild(stil);
-      const yap = yer => { const d = document.createElement('div'); d.className = 'ortak'; d.dataset.dilsiz = ''; Object.assign(d.style, yer); for (const o of ['pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(o, e => e.stopPropagation()); document.body.appendChild(d); return d; };
+      const yap = yer => { const d = document.createElement('div'); d.className = 'ortak'; d.dataset.dilsiz = ''; Object.assign(d.style, yer); if (self !== top && yer.right && yer.bottom) d.style.right = '56px'; /* itch.io tam ekran düğmesi */ for (const o of ['pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(o, e => e.stopPropagation()); document.body.appendChild(d); return d; };
       const dg = (k, f) => { const b = document.createElement('button'); b.tabIndex = -1; b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', f); k.appendChild(b); return b; };
       const kutu = yap(kose || { right: '8px', top: '8px' });
       const dil = dg(kutu, () => { en = !en; sakla('dil', en ? 'en' : 'tr'); yaz(); gez(document.body); if (O.degisti) O.degisti(); });
