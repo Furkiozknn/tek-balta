@@ -252,7 +252,9 @@ cv.addEventListener('mousedown', e => { Audio.init(); const [x, y] = toWorld(e);
 cv.addEventListener('mousemove', e => { if (app.screen !== 'menu') return; const [x, y] = toWorld(e); const i = menuHit(x, y); if (i >= 0) app.sel = i; });
 
 const MY0 = 278, MSTEP = 34;
-function menuHit(x, y) { for (let i = 0; i < MENU.length; i++) if (Math.abs(y - (MY0 + i * MSTEP)) <= MSTEP / 2 && Math.abs(x - 640) < 220) return i; return -1; }
+// dokunmatikte satırlar parmağa göre: iki sütun, geniş aralık
+const menuYer = i => Ortak.dok ? { x: i % 2 ? 880 : 400, y: 300 + (i >> 1) * 62, h: 31 } : { x: 640, y: MY0 + i * MSTEP, h: MSTEP / 2 };
+function menuHit(x, y) { for (let i = 0; i < MENU.length; i++) { const p = menuYer(i); if (Math.abs(y - p.y) <= p.h && Math.abs(x - p.x) < 220) return i; } return -1; }
 function menuDo(i) {
   const m = MENU[i]; Audio.ui();
   if (['tek', 'iki', 'izle'].includes(m.id)) newGame(m.id);
@@ -287,7 +289,7 @@ function uiClick(x, y) {
   else if (app.screen === 'yardim') app.screen = 'menu';
   else if (app.screen === 'oyun') {
     if (app.game.state === 'over' && app.endT > 1.0) { if (Math.abs(y - 560) < 24 && Math.abs(x - 530) < 110) endContinue(); else if (Math.abs(y - 560) < 24 && Math.abs(x - 750) < 110) app.screen = 'menu'; }
-    else if (app.paused) app.paused = false;
+    else if (app.paused) { if (Ortak.dok && x > 640) app.screen = 'menu'; if (!Ortak.dok || Math.abs(x - 640) < 200) app.paused = false; }
   }
 }
 function endContinue() {
@@ -561,8 +563,8 @@ function drawHud(g) {
     if (app.mode === 'iki') { text('1P: A/D yürü · W ileri adım · S geri adım · F vur · Q fırlat', 330, H - 40, 17, PAL.kemikSoluk); text('2P: ←/→ yürü · ↑ ileri · ↓ geri · Enter vur · K fırlat', 950, H - 40, 17, PAL.kemikSoluk); }
     else text('A/D ya da ←/→ yürü · W/↑ ileri adım · S/↓ geri adım · F/Boşluk vur · Q fırlat', 640, H - 40, 18, PAL.kemikSoluk);
   }
-  if (app.reason && g.phase === 'end') text(app.reason, 640, 610, 24, PAL.kemik);
-  if (app.banner) { const b = app.banner, a = Math.min(1, b.t * 8, (b.dur - b.t) * 4); ctx.globalAlpha = Math.max(0, a); text(b.s, 640, 170, 52, b.col); ctx.globalAlpha = 1; }
+  if (app.reason && g.phase === 'end') text(app.reason, 640, g.state === 'over' ? 640 : 610, 24, PAL.kemik);
+  if (app.banner && g.state !== 'over') { const b = app.banner, a = Math.min(1, b.t * 8, (b.dur - b.t) * 4); ctx.globalAlpha = Math.max(0, a); text(b.s, 640, 170, 52, b.col); ctx.globalAlpha = 1; }
 }
 function panel(x, y, w, h) { ctx.fillStyle = 'rgba(13,20,36,0.9)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = PAL.kemik; ctx.lineWidth = 4; ctx.strokeRect(x + 2, y + 2, w - 4, h - 4); ctx.strokeStyle = PAL.orta; ctx.lineWidth = 2; ctx.strokeRect(x + 10, y + 10, w - 20, h - 20); }
 function drawEnd(g) {
@@ -587,8 +589,8 @@ function drawMenu() {
   text('TEK BALTA', 640, 150, 96, PAL.kemik);
   ctx.fillStyle = PAL.kan; ctx.fillRect(470, 205, 340, 6);
   text('Bir vuruş. Savuşturma yok. Yalnız mesafe ve zamanlama.', 640, 240, 20, PAL.kemikSoluk);
-  MENU.forEach((m, i) => { const y = MY0 + i * MSTEP, sel = i === app.sel; if (sel) { ctx.fillStyle = PAL.kan; ctx.fillRect(420, y - 3, 14, 8); } text(m.label(), 640, y, sel ? 30 : 26, sel ? PAL.kemik : PAL.kemikSoluk); });
-  const dd = MENU[app.sel].desc, d = typeof dd === 'function' ? dd() : dd; if (d) text(d, 640, MY0 + MENU.length * MSTEP + 6, 18, PAL.kemikSoluk);
+  MENU.forEach((m, i) => { const { x, y } = menuYer(i), sel = i === app.sel; if (Ortak.dok) { ctx.strokeStyle = sel ? PAL.kan : 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.strokeRect(x - 215, y - 26, 430, 52); } else if (sel) { ctx.fillStyle = PAL.kan; ctx.fillRect(420, y - 3, 14, 8); } text(m.label(), x, y, sel ? 30 : 26, sel ? PAL.kemik : PAL.kemikSoluk); });
+  const dd = MENU[app.sel].desc, d = typeof dd === 'function' ? dd() : dd; if (d) text(d, Ortak.dok ? 880 : 640, Ortak.dok ? 610 : MY0 + MENU.length * MSTEP + 6, 18, PAL.kemikSoluk);
   text('↑/↓ + Enter ya da fare · iki kişi aynı klavyede', 640, H - 30, 16, PAL.kemikSoluk);
 }
 function drawHelp() {
@@ -628,7 +630,7 @@ function render() {
   if (!inGame) { if (app.screen === 'menu') drawMenu(); else drawHelp(); }
   else {
     if (!params.has('temiz')) drawHud(app.game);       // ?temiz=1: tanıtım görseli için arayüzsüz
-    if (app.paused) { panel(440, 260, 400, 200); text('DURAKLATILDI', 640, 310, 34, PAL.kemik); text('Enter: devam · M: menü', 640, 380, 20, PAL.kemikSoluk); }
+    if (app.paused) { panel(440, 260, 400, 200); text('DURAKLATILDI', 640, 310, 34, PAL.kemik); text(Ortak.dok ? '' : 'Enter: devam · M: menü', 640, 380, 20, PAL.kemikSoluk); if (Ortak.dok) { ctx.lineWidth = 3; ctx.strokeStyle = PAL.kemik; ctx.strokeRect(460, 358, 170, 70); text('Devam', 545, 394, 24, PAL.kemik); ctx.strokeStyle = PAL.kemikSoluk; ctx.strokeRect(650, 358, 170, 70); text('Menü', 735, 394, 24, PAL.kemikSoluk); } }
     if (app.game.state === 'over') drawEnd(app.game);
   }
   if (params.has('fps')) text(app.fps.toFixed(0) + ' fps', W - 70, H - 24, 14, PAL.kemikSoluk);
@@ -647,7 +649,7 @@ let last = performance.now(), acc = 0, fT = 0, fN = 0;
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.1) dt = 0.1;
   fT += dt; fN++; if (fT >= 0.5) { app.fps = fN / fT; fT = 0; fN = 0; }
-  acc += dt; const t0 = performance.now(); let n = 0;
+  acc = window.Dokunmatik.dik ? 0 : acc + dt; const t0 = performance.now(); let n = 0;
   while (acc >= 1 / 60 && n < 6) { if (!window.__dondur) update(1 / 60); acc -= 1 / 60; n++; }
   render();
   if (OLC) olcKare(performance.now() - t0, dt);
@@ -668,18 +670,18 @@ if (params.has('bekle') && app.game) {         // ?bekle=kaldir|olum|pencere: o 
   window.__dondur = true;
 }
 if (params.get('sahne') === 'son' && app.game) { app.game.bots = [new B.Bot(app.game, 0, 2), new B.Bot(app.game, 1, 1)]; while (app.game.state === 'play') { app.game.step(1 / 60); } app.game.drain(); app.endT = 2; app.count = 0; app.banner = null; }
-// Telefon tuşları: yalnız oyun sırasında; duraklatınca Devam ve Menü.
+// Telefon tuşları: yalnız oyun sırasında.
 window.Dokunmatik({
   cubuk: ['KeyA', 'KeyD', 'KeyW', 'KeyS'],
   esikY: 0.6,   // yatay yürürken yanlışlıkla adım/eğilme olmasın
   duzen: () => {
     const g = app.game;
-    if (app.screen !== 'oyun' || !g || app.mode === 'izle' || g.state === 'over') return null;
-    return app.paused ? [{ ad: 'Devam', tus: 'Enter' }, { ad: 'Menü', tus: 'KeyM' }] : [{ ad: 'Vur', tus: 'KeyF' }, { ad: 'Fırlat', tus: 'KeyQ' }];
+    if (app.screen !== 'oyun' || !g || app.mode === 'izle' || g.state === 'over' || app.paused) return null;   // duraklatınca düğmeler panelin içinde
+    return [{ ad: 'Vur', tus: 'KeyF' }, { ad: 'Fırlat', tus: 'KeyQ' }];
   },
 });
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused),
+Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused), ust: () => app.screen === 'oyun' ? cv.getBoundingClientRect().height * 0.18 : 0,
   paylas: () => app.screen !== 'oyun' || !app.game || app.game.state !== 'over' || app.mode === 'izle' ? '' : app.mode === 'seri' && app.game.f[0].score > app.game.f[1].score ? `Tek Balta'da üst üste ${app.streak + 1} rakip yendim. Serimi kırabilir misin?` : `Tek Balta'da düelloyu ${app.game.f[0].score} – ${app.game.f[1].score} bitirdim. Karşıma çıkar mısın?` });
 requestAnimationFrame(frame);
 })();

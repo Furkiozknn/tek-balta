@@ -3,6 +3,7 @@
 // Çeviri çizim anında yapılır: canvas yazıları fillText/strokeText/measureText'te, sayfa yazıları metin düğümlerinde.
 (function () {
   'use strict';
+  const surum = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([0-9.]+)/) || [])[1];
   const oku = (k, y) => { try { return localStorage.getItem('fo_' + k) || y; } catch (e) { return y; } };
   const sakla = (k, v) => { try { localStorage.setItem('fo_' + k, v); } catch (e) { /* saklanamazsa bu oturumluk */ } };
   let dok = matchMedia('(pointer: coarse)').matches;      // parmakla oynanıyor: DOKUNMA tablosu klavye anlatımının yerine geçer
@@ -74,7 +75,7 @@
   const O = window.Ortak = {
     T, eksik, get dok() { return dok; }, get en() { return en; }, degisti: null,
     ses(ac) { const g = ac.createGain(); g.connect(ac.destination); cikislar.push(g); uygula(); return g; },   // AudioContext çıkışı yerine buna bağlanılır
-    kur({ menude, paylas, adres, kose, pay }) {
+    kur({ menude, paylas, adres, kose, pay, ust }) {   // ust: duraklatınca köşedeki göstergenin altına inmek için piksel
       const stil = document.createElement('style');
       stil.textContent = `
 .ortak{position:fixed;z-index:40;display:none;gap:5px;align-items:center;font:600 13px system-ui,sans-serif;color:#fff}
@@ -85,6 +86,7 @@
       const yap = yer => { const d = document.createElement('div'); d.className = 'ortak'; d.dataset.dilsiz = ''; Object.assign(d.style, yer); if (self !== top && yer.right && yer.bottom) d.style.right = '56px'; /* itch.io tam ekran düğmesi */ for (const o of ['pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(o, e => e.stopPropagation()); document.body.appendChild(d); return d; };
       const dg = (k, f) => { const b = document.createElement('button'); b.tabIndex = -1; b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', f); k.appendChild(b); return b; };
       const kutu = yap(kose || { right: '8px', top: '8px' });
+      if (surum) { const v = document.createElement('span'); v.textContent = 'v' + surum; v.style.cssText = 'min-width:0;opacity:.75;font-weight:500;font-size:12px'; kutu.appendChild(v); }
       const dil = dg(kutu, () => { en = !en; bellek.clear(); sakla('dil', en ? 'en' : 'tr'); yaz(); gez(document.body); if (O.degisti) O.degisti(); });
       dg(kutu, () => sesSec(-0.1)).textContent = '-';
       const sy = document.createElement('span'); kutu.appendChild(sy);
@@ -101,8 +103,16 @@
       const parmak = d => { if (d === dok) return; dok = d; document.body.classList.toggle('dok', d); bellek.clear(); gez(document.body); };
       addEventListener('touchstart', () => parmak(true), { capture: true, passive: true });
       addEventListener('keydown', e => { if (e.isTrusted && !/^(INPUT|TEXTAREA)$/.test(e.target.nodeName)) parmak(false); }, true);
+      // Android geri tuşu oyun sırasında sayfayı kapatmaz, oyunu durdurur (Esc); menüde ve durdurulmuşken olağan çalışır
+      let dokundu = false;
+      const iz = () => { if (dokundu && !menude() && !(history.state && history.state.fo)) try { history.pushState({ fo: 1 }, ''); } catch (e) { dokundu = false; /* çerçeve izin vermezse olağan geri */ } };
+      addEventListener('touchend', () => { dokundu = true; iz(); }, { capture: true, passive: true });
+      const geri = () => { if (dokundu && !menude()) for (const t of ['keydown', 'keyup']) { const e = new KeyboardEvent(t, { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true }); e.dokunmatik = true; window.dispatchEvent(e); } };
+      addEventListener('popstate', geri); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) geri(); });
       (function kare() {
+        iz();
         const g = menude() ? 'flex' : 'none'; if (kutu.style.display !== g) kutu.style.display = g;
+        if (ust && g === 'flex') { const m = Math.round(ust()) + 'px'; if (kutu.style.marginTop !== m) kutu.style.marginTop = m; }
         const p = paylas && paylas() ? 'flex' : 'none'; if (pk.style.display !== p) pk.style.display = p;
         if (p === 'flex') { const y = performance.now() < kop ? (en ? 'Copied' : 'Kopyalandı') : (en ? 'Share score' : 'Skoru paylaş'); if (pb.textContent !== y) pb.textContent = y; }
         requestAnimationFrame(kare);

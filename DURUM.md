@@ -96,3 +96,6 @@ Yayından önce:
 ## v0.6.0 (22.12.2026)
 - Ikinci arena Donmuş Göl: buzda kayılır, tur uzadıkça buz kırılır. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - Dokunmatikte ayrı metin: çeviri tablosunda `DOKUNMA`. Paylaşma düğmesi tıklanarak denendi.
+
+## v0.6.1 (23.12.2026)
+- Dokunmatik menü iki sütun ve büyük; duraklatma panelinde Devam ve Menü düğmeleri; dik tutunca uyarı oyunu durdurur, girmeyi engellemez. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.

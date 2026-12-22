@@ -71,12 +71,13 @@
     let uyariDokunus = 0;
     uyari.addEventListener('click', async () => {
       if (++uyariDokunus > 1) yonlendir = false;
+      setTimeout(() => { if (innerHeight > innerWidth) yonlendir = false; }, 1500);   // tam ekran olmadıysa oyun dik sürer
       try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* iPhone desteklemez: telefon elle çevrilir */ }
     });
     const parmakli = matchMedia('(pointer: coarse)');
     (function kare() {
       const dik = yonlendir && innerHeight > innerWidth && (dokundu || parmakli.matches);
-      uyari.style.display = dik ? 'flex' : 'none';
+      uyari.style.display = dik ? 'flex' : 'none'; window.Dokunmatik.dik = dik;   // uyarı açıkken oyun ilerlemez
       const liste = dokundu && !dik ? o.duzen() : null, a = !!liste;
       if (a) { const im = liste.map(d => d.ad).join(); if (im !== imza) { imza = im; kur(liste); } }
       if (a !== acik) { acik = a; birak(); kok.style.display = a ? 'block' : 'none'; }
