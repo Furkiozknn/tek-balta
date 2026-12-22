@@ -192,5 +192,30 @@ test('havada_carpisir', () => {
   ok(g.f[0].st !== 'olu' && g.f[1].st !== 'olu' && g.f[0].score + g.f[1].score === 0, 'carpisma olmadi');
 });
 
+// ---- donmuş göl
+function gol() { return new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'], arena: 1 }); }
+test('buzda_birakinca_kayar_kopruda_durur', () => {
+  const kay = g => { place(g, 300); run(g, 0.4, () => [{ move: 1 }, N0]); const x = g.f[0].x; run(g, 1.2); return g.f[0].x - x; };
+  const a = kay(duo()), b = kay(gol());
+  ok(Math.abs(a) < 1.6 && b > 12 && b < 40, `kopru ${a.toFixed(1)} gol ${b.toFixed(1)}`);
+});
+test('buzda_ters_basmak_frendir', () => {
+  const g = gol(); place(g, 300); run(g, 0.4, () => [{ move: 1 }, N0]); run(g, 0.25, () => [{ move: -1 }, N0]);
+  ok(g.f[0].v <= 0, 'v ' + g.f[0].v);
+});
+test('golde_kenar_erken_kirilir_ve_suya_dusulur', () => {
+  const g = gol(); g.f[0].x = 60; g.f[1].x = 400; run(g, 14.5); ok(g.edgeL === 0, 'erken kirildi');
+  run(g, 6.5); ok(g.f[0].stats.falls === 1 && g.f[1].score === 1, 'dusmedi');
+});
+test('golde_tur_basinda_hiz_sifirlanir', () => {
+  const g = gol(); place(g, C.reach - 30); run(g, 0.5, (g, i) => [i === 0 ? { hit: true } : N0, { move: 1 }]); g.f[0].v = 80;
+  run(g, C.pause + 0.05); ok(g.round === 2 && g.f[0].v === 0 && g.f[1].v === 0, 'hiz kaldi');
+});
+test('golde_bot_kendi_kendine_suya_dusmez', () => {
+  let d = 0, t = 0;
+  for (let s = 1; s <= 20; s++) { const g = new B.Game({ seed: s, ctrl: ['bot', 'bot'], skill: [1, 2], arena: 1 }); let n = 0; while (g.state === 'play' && n++ < 36000) g.step(1 / 60); ok(g.state === 'over', 'bitmedi'); d += g.f[0].stats.falls + g.f[1].stats.falls; t += g.round; }
+  ok(d <= t * 0.05, d + '/' + t);
+});
+
 console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);
 process.exit(failed ? 1 : 0);

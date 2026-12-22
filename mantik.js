@@ -34,6 +34,13 @@
     { id: 'kilic', ad: 'Kılıç', reach: 74, windup: 0.26, recover: 0.32, fastWindup: 0.15, lunge: 74, walk: 1.15, step: 1.2 },
   ];
 
+  // Arenalar. buz: hız birikir ve kayarak söner (akis: hıza yetişme, surt: ayak basmazken sönme, birim/sn²; vururken iki kat);
+  // adım bitince kalan hız sürer. Kenarda su vardır; sis yerine buz kırılır.
+  const ARENAS = [
+    { id: 'kopru', ad: 'Köprü', fogAt: 20, fogSpeed: 14 },
+    { id: 'gol', ad: 'Donmuş Göl', buz: true, akis: 420, surt: 170, artik: 60, fogAt: 15, fogSpeed: 11 },
+  ];
+
   function mulberry32(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -45,12 +52,12 @@
 
   // durumlar: hazir | yuru | adim | geri | kaldir | vur | toparla | firlat | olu | dus
   function fighter(side, w) {
-    return { side, w: WEAPONS[w] || WEAPONS[0], x: 0, dir: side === 0 ? 1 : -1, st: 'hazir', t: 0, win: 0, cd: 0, vx: 0, score: 0, fast: false, walk: 0, axe: null, thr: 0,
+    return { side, w: WEAPONS[w] || WEAPONS[0], x: 0, dir: side === 0 ? 1 : -1, st: 'hazir', t: 0, win: 0, cd: 0, vx: 0, score: 0, fast: false, walk: 0, v: 0, axe: null, thr: 0,
       stats: { throws: 0, throwKills: 0, ducks: 0, swings: 0, whiffs: 0, kills: 0, counters: 0, backsteps: 0, steps: 0, falls: 0 } };
   }
 
   class Game {
-    // opts: { seed, ctrl: ['oyuncu1'|'oyuncu2'|'bot', x2], skill: [0..2, 0..2], weapons: [0..2, 0..2] }
+    // opts: { seed, ctrl: ['oyuncu1'|'oyuncu2'|'bot', x2], skill: [0..2, 0..2], weapons: [0..2, 0..2], arena: 0|1 }
     constructor(opts = {}) {
       this.seed = opts.seed || 1;
       this.r = mulberry32(this.seed);
@@ -58,6 +65,7 @@
       this.skill = opts.skill || [1, 1];
       this.guard = opts.guard || [false, false];      // korkuluk (Kolay yardımı): bu taraf köprüden düşmez
       this.weapons = opts.weapons || [0, 0];
+      this.arena = ARENAS[opts.arena] || ARENAS[0];
       this.f = [fighter(0, this.weapons[0]), fighter(1, this.weapons[1])];
       this.events = [];
       this.round = 0; this.state = 'play'; this.winner = -1;
@@ -72,11 +80,13 @@
       this.rt = 0; this.edgeL = 0; this.edgeR = STAGE; this.phase = 'duel'; this.pt = 0; this.roundWinner = -2;
       const mid = STAGE / 2;
       this.f[0].x = mid - C.startGap / 2; this.f[1].x = mid + C.startGap / 2;
-      for (const f of this.f) { f.st = 'hazir'; f.t = 0; f.win = 0; f.cd = 0; f.fast = false; f.walk = 0; f.axe = null; f.thr = 0; }
+      for (const f of this.f) { f.st = 'hazir'; f.t = 0; f.win = 0; f.cd = 0; f.fast = false; f.walk = 0; f.v = 0; f.axe = null; f.thr = 0; }
       for (const b of this.bots) if (b) b.reset();
       this.emit('round', { n: this.round });
     }
     gap() { return this.f[1].x - this.f[0].x; }
+    // arkada kalan yer; buzda geriye kayacağı yol da düşülür
+    room(f) { const d = f.dir > 0 ? f.x - this.edgeL : this.edgeR - f.x; return this.arena.buz ? d - 12 - (f.v < 0 ? f.v * f.v / (2 * this.arena.surt) : 0) : d; }
 
     // inputs[i] = { move: -1|0|1 (rakibe göre: +1 ileri), step: bool, back: bool, hit: bool, thr: bool }
     step(dt, inputs) {
@@ -93,10 +103,11 @@
         return;
       }
       this.rt += dt;
-      if (this.rt > C.fogAt) {
-        const d = C.fogSpeed * dt;
+      const fogAt = this.arena.fogAt;
+      if (this.rt > fogAt) {
+        const d = this.arena.fogSpeed * dt;
         this.edgeL = Math.min(this.edgeL + d, STAGE / 2 - 40); this.edgeR = Math.max(this.edgeR - d, STAGE / 2 + 40);
-        if (this.rt - dt <= C.fogAt) this.emit('fog');
+        if (this.rt - dt <= fogAt) this.emit('fog');
       }
       const inp = [0, 1].map(i => this.bots[i] ? this.bots[i].think(dt) : ((inputs && inputs[i]) || { move: 0 }));
       for (let i = 0; i < 2; i++) this.tickState(this.f[i], dt, inp[i], false);
@@ -112,6 +123,7 @@
     tickState(f, dt, inp, frozen) {
       f.t += dt; f.cd = Math.max(0, f.cd - dt); f.win = Math.max(0, f.win - dt); f.thr = Math.max(0, f.thr - dt);
       const fwd = f.dir;
+      if (this.arena.buz && f.st !== 'dus') this.slide(f, dt, frozen);
       switch (f.st) {
         case 'olu': case 'dus':
           if (f.st === 'dus') f.x += f.vx * dt;
@@ -119,13 +131,13 @@
         case 'adim': {
           const k = Math.min(1, f.t / C.stepT), prev = Math.min(1, (f.t - dt) / C.stepT);
           f.x += fwd * C.stepD * f.w.step * (ease(k) - ease(prev));
-          if (f.t >= C.stepT) this.toIdle(f);
+          if (f.t >= C.stepT) { this.toIdle(f); if (this.arena.buz) f.v = this.arena.artik; }
           return;
         }
         case 'geri': {
           const k = Math.min(1, f.t / C.backT), prev = Math.min(1, (f.t - dt) / C.backT);
           f.x -= fwd * C.backD * (f.w.back || 1) * (smooth(k) - smooth(prev));          // ağır başlar: son anda tepkiyle kaçmak zor
-          if (f.t >= C.backT) { this.toIdle(f); f.win = f.w.window || C.window; this.emit('window', { side: f.side }); }
+          if (f.t >= C.backT) { this.toIdle(f); if (this.arena.buz) f.v = -this.arena.artik; f.win = f.w.window || C.window; this.emit('window', { side: f.side }); }
           return;
         }
         case 'kaldir':
@@ -161,7 +173,15 @@
       const m = inp.move || 0;
       f.walk = m;
       f.st = m ? 'yuru' : 'hazir';
-      f.x += fwd * m * (m > 0 ? C.walkF : C.walkB) * f.w.walk * dt;
+      const hedef = m * (m > 0 ? C.walkF : C.walkB) * f.w.walk;
+      if (!this.arena.buz) f.x += fwd * hedef * dt;
+      else if (m) { const d = this.arena.akis * dt; f.v += Math.max(-d, Math.min(d, hedef - f.v)); }
+    }
+    // buzda kayma: f.v rakibe doğru hız; adım sırasında durur, ayak basmazken yavaşça söner
+    slide(f, dt, frozen) {
+      if (f.st === 'adim' || f.st === 'geri') { f.v = 0; return; }
+      f.x += f.dir * f.v * dt;
+      if (f.st !== 'yuru' || frozen) { const d = this.arena.surt * (f.st === 'hazir' || f.st === 'yuru' ? 1 : 2) * dt; f.v = Math.abs(f.v) <= d ? 0 : f.v - Math.sign(f.v) * d; }
     }
     toIdle(f) { f.st = 'hazir'; f.t = 0; f.cd = C.stepCd; }
 
@@ -248,6 +268,12 @@
     }
     reset() { this.seen = {}; this.plan = null; this.t = 0; this.want = 0.0; this.dodge = null; this.prefer = (this.g.f[this.side].w.reach + this.g.f[1 - this.side].w.reach) / 2 + 20 + this.g.r() * 30; this.myWind = false; if (this.backRate === undefined) { this.backRate = 0.3; this.pokeRate = 0.3; } }
     think(dt) {
+      const out = this.karar(dt), g = this.g, me = g.f[this.side];
+      // buzda fren: duracağı yer rakibin menziline giriyorsa ters bas (kolay bot kayıp gider)
+      if (g.arena.buz && this.skill >= 1 && me.v > 12 && !out.hit && !out.step && !out.back && !out.thr && g.gap() - me.v * me.v / (2 * g.arena.surt) < this.prefer - 4 && g.f[1 - this.side].st !== 'toparla') out.move = -1;
+      return out;
+    }
+    karar(dt) {
       const g = this.g, me = g.f[this.side], op = g.f[1 - this.side];
       const out = { move: 0, step: false, back: false, hit: false };
       const R = me.w.reach, OR = op.w.reach, mw = me.w, ow = op.w;   // benim ve rakibin silahı
@@ -271,7 +297,7 @@
         if (this.dodge > 0) { if (eta < this.dodge && me.cd <= 0) { out.step = true; return out; } if (!me.axe) return out; }
       } else this.dodge = null;
       if (me.axe) {                                     // eller boş: rakipten uzak dur
-        const room = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
+        const room = g.room(me);
         if (gap < OR + 34 && room > 24) out.move = -1;
         if (gap < OR + 14 && me.cd <= 0 && room > C.backD + 8 && g.r() < (1 + this.skill * 2) * dt) out.back = true;
         return out;
@@ -284,7 +310,7 @@
       if (me.thr <= 0 && gap > R + 45 && gap < C.throwR - 25 && op.st !== 'adim' && g.r() < [0.06, 0.16, 0.22][this.skill] * dt * (op.st === 'yuru' ? 1.6 : 1)) { out.thr = true; return out; }
       // uzun silahın dibi kör: rakip çok yakınsa önce açıl
       if (mw.min && gap < mw.min + 6) {
-        const room0 = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
+        const room0 = g.room(me);
         if (me.cd <= 0 && room0 > C.backD + 8 && g.r() < 0.5 + 0.25 * this.skill) out.back = true; else out.move = room0 > 30 ? -1 : 0;
         return out;
       }
@@ -307,7 +333,7 @@
       // rakip kaldırıyor ve menzildeyse: geri adım (tepki süresi geçince)
       if (op.st === 'kaldir' && seenLong) {
         const left = (op.fast ? ow.fastWindup : ow.windup) - op.t;
-        const room = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
+        const room = g.room(me);
         if (gap <= OR + C.stepD * 0.6 && left > 0.05 && room > C.backD + 8) { out.back = true; return out; }
       }
       // rakip kaldırıyor ama menzil dışındayım: ıskalayacak, yerimde bekle (vuruş anında cezalandıracağım)
@@ -332,8 +358,8 @@
         if (gap <= R + C.stepD * mw.step && left > mw.windup + C.stepT * 0.7) { out.step = true; return out; }
         out.move = 1; return out;
       }
-      const behind = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
-      const opBehind = op.dir > 0 ? op.x - g.edgeL : g.edgeR - op.x;
+      const behind = g.room(me);
+      const opBehind = g.room(op);
       const opIn = op.st === 'adim' || (op.st === 'yuru' && op.walk > 0);
       // okuma: rakip menzil sınırına geliyor, önceden geri adım at ve pencereyi kullan
       if (me.cd <= 0 && behind > C.backD + 12 && gap > OR - 8 && gap < OR + 26 && (opIn || op.st === 'hazir') && r < this.read * dt * (opIn ? 1.6 : 0.5)) { this.plan = 'karsi'; out.back = true; return out; }
@@ -369,5 +395,5 @@
     }
   }
 
-  return { STAGE, C, WEAPONS, Game, Bot, mulberry32 };
+  return { STAGE, C, WEAPONS, ARENAS, Game, Bot, mulberry32 };
 }));

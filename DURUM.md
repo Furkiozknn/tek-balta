@@ -92,3 +92,7 @@ Yayından önce:
 ## Dil, ses, paylaşma (v0.5.0, 22.12.2026)
 - `ortak.js` + `ceviri.js`. Kodda Türkçe metin anahtardır; yeni metin ekleyince `ceviri` tablosuna İngilizcesi de eklenir (`#` sayı, `{}` herhangi metin, sıra aynı kalmalı).
 - Çevrilmemiş metinler: konsolda `Ortak.eksik`.
+
+## v0.6.0 (22.12.2026)
+- Ikinci arena Donmuş Göl: buzda kayılır, tur uzadıkça buz kırılır. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
+- Dokunmatikte ayrı metin: çeviri tablosunda `DOKUNMA`. Paylaşma düğmesi tıklanarak denendi.

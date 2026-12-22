@@ -69,6 +69,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 - `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 - `v0.5.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
+- `v0.6.0`: ikinci arena Donmuş Göl: buzda kayılır, tur uzadıkça buz kırılır. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 
 ## Lisans
 

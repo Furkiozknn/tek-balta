@@ -7,7 +7,7 @@
     const stil = document.createElement('style');
     stil.textContent = `
 #dok{position:fixed;inset:0;z-index:20;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:700 15px system-ui,sans-serif;color:#fff}
-#dok .t{position:absolute;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-shadow:0 1px 3px #000}
+#dok .t{position:absolute;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;text-shadow:0 1px 3px #000}
 #dok .t.b{background:rgba(255,255,255,.45)}
 #dok .c{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.4);box-sizing:border-box}
 #dok .u{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.45)}
