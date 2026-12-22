@@ -30,7 +30,7 @@ const Audio = (() => {
     if (ac) return;
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = save.ses ? 0.5 : 0; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = save.ses ? 0.5 : 0; master.connect(Ortak.ses(ac));
       nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       // rüzgâr: süzülmüş gürültü döngüsü
       const s = ac.createBufferSource(); s.buffer = nb; s.loop = true;
@@ -618,5 +618,8 @@ window.Dokunmatik({
     return app.paused ? [{ ad: 'Devam', tus: 'Enter' }, { ad: 'Menü', tus: 'KeyM' }] : [{ ad: 'Vur', tus: 'KeyF' }, { ad: 'Fırlat', tus: 'KeyQ' }];
   },
 });
+// dil, ses seviyesi, paylaşma
+Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused),
+  paylas: () => app.screen !== 'oyun' || !app.game || app.game.state !== 'over' || app.mode === 'izle' ? '' : app.mode === 'seri' && app.game.f[0].score > app.game.f[1].score ? `Tek Balta'da üst üste ${app.streak + 1} rakip yendim. Serimi kırabilir misin?` : `Tek Balta'da düelloyu ${app.game.f[0].score} – ${app.game.f[1].score} bitirdim. Karşıma çıkar mısın?` });
 requestAnimationFrame(frame);
 })();

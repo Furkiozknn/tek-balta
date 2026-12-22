@@ -88,3 +88,7 @@ Yayından önce:
 ## Dokunmatik (v0.4.0, 22.12.2026)
 - `dokunmatik.js` dokunuşu klavye olayına çevirir; düğmeler oyun.js sonundaki `duzen` ile seçilir.
 - 844x390 ve dik ekran benzetiminde denendi; gerçek telefonda denenmedi.
+
+## Dil, ses, paylaşma (v0.5.0, 22.12.2026)
+- `ortak.js` + `ceviri.js`. Kodda Türkçe metin anahtardır; yeni metin ekleyince `ceviri` tablosuna İngilizcesi de eklenir (`#` sayı, `{}` herhangi metin, sıra aynı kalmalı).
+- Çevrilmemiş metinler: konsolda `Ortak.eksik`.

@@ -1,5 +1,7 @@
 # Tek Balta
 
+*English:* free browser game, [play it here](https://furkiozknn.github.io/tek-balta/). The menu has a Türkçe/English button.
+
 Sisli bir köprüde 1'e 1 balta düellosu: tek vuruş öldürür. Savuşturma yok; yalnız mesafe, zamanlama ve geri adım var.
 Tek kişi botlara karşı ya da iki kişi aynı klavyede.
 
@@ -65,6 +67,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.2.0`: üç silah (balta, mızrak, kılıç); rakibin silahı seçilebilir ya da rastgele gelir.
 - `v0.3.0`: ipli silah fırlatma (botlar da atar, eğilir ve boş eli cezalandırır); müzik ve menüde müzik ayarı.
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
+- `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 
 ## Lisans
 
