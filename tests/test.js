@@ -173,5 +173,24 @@ test('silah_eslesmeleri_dengeli', () => {
   }
 });
 
+test('firlatma_oldurur_ve_iskalar', () => {
+  const mk = () => new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'] });
+  let g = mk(); place(g, 170); run(g, 1.2, (g, i) => [i === 0 ? { thr: true } : N0, N0]);
+  ok(g.f[1].st === 'olu' && g.f[0].score === 1, 'firlatilan balta oldurmedi');
+  g = mk(); place(g, 280); run(g, 1.1, (g, i) => [i === 0 ? { thr: true } : { hit: true }, N0]);
+  ok(g.f[1].st !== 'olu' && g.f[0].axe && g.f[0].stats.swings === 0, 'menzil disi oldurdu ya da elsiz vurdu');
+  run(g, 1.5, () => [N0, N0]); ok(!g.f[0].axe, 'balta donmedi');
+});
+test('ileri_adim_altindan_gecer', () => {
+  const g = new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'] }); place(g, 180);
+  run(g, 1.3, (g, i) => { const a = g.f[0].axe; return [i === 0 ? { thr: true } : N0, a && !a.back && g.f[1].x - a.x < 45 ? { step: true } : N0]; });
+  ok(g.f[1].st !== 'olu' && g.f[1].stats.ducks === 1, 'altindan gecemedi');
+});
+test('havada_carpisir', () => {
+  const g = new B.Game({ seed: 4, ctrl: ['oyuncu1', 'oyuncu2'] }); place(g, 200);
+  run(g, 1.2, (g, i) => i === 0 ? [{ thr: true }, { thr: true }] : [N0, N0]);
+  ok(g.f[0].st !== 'olu' && g.f[1].st !== 'olu' && g.f[0].score + g.f[1].score === 0, 'carpisma olmadi');
+});
+
 console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);
 process.exit(failed ? 1 : 0);

@@ -1,6 +1,6 @@
 # Tek Balta: durum
 
-v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, dalgın bot), Normal yumuşadı. v0.2.0 hazır (2026-12-19): üç silah. Yayını ana oturum yapar.
+v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, dalgın bot), Normal yumuşadı. v0.2.0 (2026-12-19): üç silah. v0.3.0 (2026-12-22): ipli silah fırlatma ve müzik.
 
 ## Dosyalar
 
@@ -9,7 +9,7 @@ v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, 
 | `index.html` | Giriş sayfası. Bağımlılık yok, doğrudan tarayıcıda açılır. |
 | `mantik.js` | Saf mantık modülü (`BD`): düello, sis, tur ve maç akışı, bot. Tohumlu ve belirlenimci. |
 | `oyun.js` | Görünüm (320×180 dünya, 4 kat büyütme), WebAudio, klavye ve kol girdisi, menü, kayıt. |
-| `tests/test.js` | `node tests/test.js`: 17 mantık testi. |
+| `tests/test.js` | `node tests/test.js`: 20 mantık testi. |
 | `tools/silah.js` | Silah eşleşme tablosu: `node tools/silah.js [maç] [zorluk]`. |
 | `tools/profiller.js` | İnsan profilleri ile botlara karşı maç. |
 | `tools/botmac.js` | Bot ile bot maçları. |
@@ -22,6 +22,9 @@ v0.1.0 yayında (2026-12-18). v0.1.1 (2026-12-19): Kolay zayıfladı (korkuluk, 
 
 ## Oyun
 
+- **Fırlatma (v0.3.0):** 1P Q/G, 2P K/Sağ Shift, kolda B. Durum `firlat`, uçan silah `f.axe`, işleyen `tickAxes`. Iskada silah iple dönene kadar el boş; ileri adım altından geçer; iki silah havada çarpışır.
+  - 60 bot maçı: 98 atış, 18 fırlatmayla ölüm, 78 eğilme. Normal'de mızrak baltaya karşı biraz güçlü (önce 48–102, sonra 59–91).
+- **Müzik:** `muzik/sis.ogg` (CC0, `muzik/KAYNAK.txt`). Menüden kapatılır. Kulakla denenmedi.
 - **Silahlar (v0.2.0):** menüde "Silahın" ve "Rakip / 2P silahı" seçilir; rakip için varsayılan Rastgele. Kolay rakip hep balta kullanır, çünkü Kolay ayarı baltayla ölçüldü.
 
   | Silah | Menzil | Kaldırış | Toparlanma | Ayrıca |

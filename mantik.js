@@ -20,6 +20,8 @@
     lunge: 72,                       // karşı atakta kaldırış boyunca öne hamle (geri adımı kapatır)
     startGap: 210,
     fogAt: 20, fogSpeed: 14,         // 20 sn sonra kenarlar daralır
+    // fırlatma: ip bağlı silah uçar, ıskalarsa geri çekilir; o sürede eller boş. İleri adım altından geçer.
+    throwT: 0.42, throwV: 400, throwR: 230, pullV: 250, throwCd: 0.5,
     roundsToWin: 5,
     pause: 1.6,                      // tur arası
   };
@@ -41,10 +43,10 @@
     };
   }
 
-  // durumlar: hazir | yuru | adim | geri | kaldir | vur | toparla | olu | dus
+  // durumlar: hazir | yuru | adim | geri | kaldir | vur | toparla | firlat | olu | dus
   function fighter(side, w) {
-    return { side, w: WEAPONS[w] || WEAPONS[0], x: 0, dir: side === 0 ? 1 : -1, st: 'hazir', t: 0, win: 0, cd: 0, vx: 0, score: 0, fast: false, walk: 0,
-      stats: { swings: 0, whiffs: 0, kills: 0, counters: 0, backsteps: 0, steps: 0, falls: 0 } };
+    return { side, w: WEAPONS[w] || WEAPONS[0], x: 0, dir: side === 0 ? 1 : -1, st: 'hazir', t: 0, win: 0, cd: 0, vx: 0, score: 0, fast: false, walk: 0, axe: null, thr: 0,
+      stats: { throws: 0, throwKills: 0, ducks: 0, swings: 0, whiffs: 0, kills: 0, counters: 0, backsteps: 0, steps: 0, falls: 0 } };
   }
 
   class Game {
@@ -70,13 +72,13 @@
       this.rt = 0; this.edgeL = 0; this.edgeR = STAGE; this.phase = 'duel'; this.pt = 0; this.roundWinner = -2;
       const mid = STAGE / 2;
       this.f[0].x = mid - C.startGap / 2; this.f[1].x = mid + C.startGap / 2;
-      for (const f of this.f) { f.st = 'hazir'; f.t = 0; f.win = 0; f.cd = 0; f.fast = false; f.walk = 0; }
+      for (const f of this.f) { f.st = 'hazir'; f.t = 0; f.win = 0; f.cd = 0; f.fast = false; f.walk = 0; f.axe = null; f.thr = 0; }
       for (const b of this.bots) if (b) b.reset();
       this.emit('round', { n: this.round });
     }
     gap() { return this.f[1].x - this.f[0].x; }
 
-    // inputs[i] = { move: -1|0|1 (rakibe göre: +1 ileri), step: bool, back: bool, hit: bool }
+    // inputs[i] = { move: -1|0|1 (rakibe göre: +1 ileri), step: bool, back: bool, hit: bool, thr: bool }
     step(dt, inputs) {
       if (this.state !== 'play') return;
       if (this.phase === 'end') {
@@ -103,11 +105,12 @@
       const g = this.gap();
       if (g < minGap) { const o = (minGap - g) / 2; this.f[0].x -= o; this.f[1].x += o; }
       this.resolveHits();
+      if (this.phase !== 'end') this.tickAxes(dt);
       if (this.phase !== 'end') this.checkFalls();
     }
 
     tickState(f, dt, inp, frozen) {
-      f.t += dt; f.cd = Math.max(0, f.cd - dt); f.win = Math.max(0, f.win - dt);
+      f.t += dt; f.cd = Math.max(0, f.cd - dt); f.win = Math.max(0, f.win - dt); f.thr = Math.max(0, f.thr - dt);
       const fwd = f.dir;
       switch (f.st) {
         case 'olu': case 'dus':
@@ -129,6 +132,12 @@
           if (f.fast) { const k = Math.min(1, f.t / f.w.fastWindup), prev = Math.min(1, (f.t - dt) / f.w.fastWindup); f.x += fwd * f.w.lunge * (ease(k) - ease(prev)); }
           if (f.t >= (f.fast ? f.w.fastWindup : f.w.windup)) { f.st = 'vur'; f.t = 0; f.hitDone = false; this.emit('strike', { side: f.side, fast: f.fast }); }
           return;
+        case 'firlat':
+          if (f.t >= C.throwT) {
+            f.axe = { x: f.x + fwd * 16, d: 0, back: false, passed: false }; f.stats.throws++;
+            this.emit('throw', { side: f.side }); this.toIdle(f);
+          }
+          return;
         case 'vur':
           if (f.t >= C.active) { f.st = 'toparla'; f.t = 0; if (!f.hitDone) { f.stats.whiffs++; this.emit('whiff', { side: f.side }); } }
           return;
@@ -138,6 +147,8 @@
       }
       // hazir / yuru
       if (frozen) return;
+      if ((inp.hit || inp.thr) && f.axe) { if (!f.emptyT || this.rt - f.emptyT > 0.3 || this.rt < f.emptyT) { f.emptyT = this.rt; this.emit('empty', { side: f.side }); } inp = Object.assign({}, inp, { hit: false, thr: false }); }
+      if (inp.thr && !inp.hit && f.thr <= 0) { f.st = 'firlat'; f.t = 0; f.win = 0; this.emit('aim', { side: f.side }); return; }
       if (inp.hit) {
         f.st = 'kaldir'; f.t = 0; f.fast = f.win > 0; f.stats.swings++;
         if (f.fast) f.stats.counters++;
@@ -178,6 +189,31 @@
         return;
       }
     }
+    // uçan silahlar: giderken gövdeye değerse öldürür; ileri adım atan altından geçer; iki silah havada çarpışırsa ikisi de döner
+    tickAxes(dt) {
+      const [p, q] = this.f;
+      for (const f of this.f) {
+        const a = f.axe; if (!a) continue;
+        if (a.back) {
+          const d = f.x - a.x, s = C.pullV * dt;
+          if (Math.abs(d) <= s + C.half) { f.axe = null; f.thr = C.throwCd; this.emit('catch', { side: f.side }); } else a.x += Math.sign(d) * s;
+        } else { a.x += f.dir * C.throwV * dt; a.d += C.throwV * dt; if (a.d >= C.throwR) a.back = true; }
+      }
+      if (p.axe && q.axe && !p.axe.back && !q.axe.back && p.axe.x >= q.axe.x) { p.axe.back = q.axe.back = true; this.emit('clash', { x: (p.axe.x + q.axe.x) / 2 }); return; }
+      const hit = this.f.map((f, i) => {
+        const a = f.axe, o = this.f[1 - i]; if (!a || a.back || a.passed) return false;
+        if ((a.x - o.x) * f.dir < -C.half) return false;
+        if (o.st === 'adim') { a.passed = true; o.stats.ducks++; this.emit('duck', { side: 1 - i }); return false; }
+        return true;
+      });
+      if (hit[0] && hit[1]) { for (const f of this.f) { f.st = 'olu'; f.t = 0; } this.emit('double', {}); this.endRound(-1); return; }
+      for (let i = 0; i < 2; i++) if (hit[i]) {
+        const a = this.f[i], b = this.f[1 - i], was = b.st;
+        a.axe.back = true; a.stats.kills++; a.stats.throwKills++; b.st = 'olu'; b.t = 0;
+        this.emit('kill', { side: i, victim: 1 - i, counter: false, thrown: true, victimState: was, x: b.x });
+        a.score++; this.endRound(i); return;
+      }
+    }
     checkFalls() {
       for (const f of this.f) {
         if (f.st === 'olu' || f.st === 'dus') continue;
@@ -210,7 +246,7 @@
       this.focus = [0.45, 0.7, 1][skill];             // dikkat: dalgınken tehlikeyi görmez, menzile yürür
       this.reset();
     }
-    reset() { this.seen = {}; this.plan = null; this.t = 0; this.want = 0.0; this.prefer = (this.g.f[this.side].w.reach + this.g.f[1 - this.side].w.reach) / 2 + 20 + this.g.r() * 30; this.myWind = false; if (this.backRate === undefined) { this.backRate = 0.3; this.pokeRate = 0.3; } }
+    reset() { this.seen = {}; this.plan = null; this.t = 0; this.want = 0.0; this.dodge = null; this.prefer = (this.g.f[this.side].w.reach + this.g.f[1 - this.side].w.reach) / 2 + 20 + this.g.r() * 30; this.myWind = false; if (this.backRate === undefined) { this.backRate = 0.3; this.pokeRate = 0.3; } }
     think(dt) {
       const g = this.g, me = g.f[this.side], op = g.f[1 - this.side];
       const out = { move: 0, step: false, back: false, hit: false };
@@ -227,6 +263,25 @@
       if (this.plan === 'adimvur' && (me.st === 'hazir' || me.st === 'yuru')) { this.plan = null; if (g.gap() <= R + 4) { out.hit = true; return out; } }
       if (me.st !== 'hazir' && me.st !== 'yuru') return out;
       const gap = g.gap();
+      // uçan ya da fırlatılmak üzere olan silah: vaktinde ileri adımla altından geç (kolay bot çoğunlukla kaçıramaz)
+      const oa = op.axe && !op.axe.back && !op.axe.passed ? op.axe : null;
+      if (op.st === 'firlat' || oa) {
+        if (this.dodge === null) this.dodge = g.r() < [0.3, 0.6, 0.85][this.skill] ? 0.05 + g.r() * 0.09 : -1;
+        const eta = oa ? (gap - Math.abs(oa.x - op.x) - C.half) / C.throwV : 9;
+        if (this.dodge > 0) { if (eta < this.dodge && me.cd <= 0) { out.step = true; return out; } if (!me.axe) return out; }
+      } else this.dodge = null;
+      if (me.axe) {                                     // eller boş: rakipten uzak dur
+        const room = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;
+        if (gap < OR + 34 && room > 24) out.move = -1;
+        if (gap < OR + 14 && me.cd <= 0 && room > C.backD + 8 && g.r() < (1 + this.skill * 2) * dt) out.back = true;
+        return out;
+      }
+      if (op.axe && op.st !== 'geri') {                 // rakip silahsız: üstüne git
+        if (gap <= R - 8) { if (g.r() < (3 + this.skill * 4) * dt) out.hit = true; else out.move = 1; return out; }
+        if (gap <= R + C.stepD * mw.step - 6 && me.cd <= 0 && g.r() < (1 + this.skill * 2.5) * dt) { this.plan = 'adimvur'; out.step = true; return out; }
+        out.move = 1; return out;
+      }
+      if (me.thr <= 0 && gap > R + 45 && gap < C.throwR - 25 && op.st !== 'adim' && g.r() < [0.06, 0.16, 0.22][this.skill] * dt * (op.st === 'yuru' ? 1.6 : 1)) { out.thr = true; return out; }
       // uzun silahın dibi kör: rakip çok yakınsa önce açıl
       if (mw.min && gap < mw.min + 6) {
         const room0 = me.dir > 0 ? me.x - g.edgeL : g.edgeR - me.x;

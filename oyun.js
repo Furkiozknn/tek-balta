@@ -20,12 +20,12 @@ const params = new URLSearchParams(location.search);
 
 // ------------------------------------------------------------------ kayıt
 const SAVE_KEY = 'tekbalta_v1';
-const save = (() => { const d = { zorluk: 1, ses: true, seriEnIyi: 0, oynanan: 0, galibiyet: 0, silah: 0, silah2: 0 }; try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (j && typeof j === 'object') Object.assign(d, j); } catch (e) { } d.zorluk = [0, 1, 2].includes(d.zorluk) ? d.zorluk : 1; d.silah = [0, 1, 2].includes(d.silah) ? d.silah : 0; d.silah2 = [0, 1, 2, 3].includes(d.silah2) ? d.silah2 : 0; return d; })();
+const save = (() => { const d = { zorluk: 1, ses: true, muzik: true, seriEnIyi: 0, oynanan: 0, galibiyet: 0, silah: 0, silah2: 0 }; try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (j && typeof j === 'object') Object.assign(d, j); } catch (e) { } d.zorluk = [0, 1, 2].includes(d.zorluk) ? d.zorluk : 1; d.silah = [0, 1, 2].includes(d.silah) ? d.silah : 0; d.silah2 = [0, 1, 2, 3].includes(d.silah2) ? d.silah2 : 0; return d; })();
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
 
 // ------------------------------------------------------------------ ses
 const Audio = (() => {
-  let ac = null, master = null, nb = null, wind = null;
+  let ac = null, master = null, nb = null, wind = null, mus = null;
   function init() {
     if (ac) return;
     try {
@@ -37,9 +37,12 @@ const Audio = (() => {
       const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
       wind = ac.createGain(); wind.gain.value = 0.05;
       s.connect(f); f.connect(wind); wind.connect(master); s.start();
+      // müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt; dosya açılamazsa oyun yalnız rüzgârla sürer
+      mus = ac.createGain(); mus.gain.value = save.muzik ? 0.3 : 0; mus.connect(master);
+      fetch('muzik/sis.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { const m = ac.createBufferSource(); m.buffer = b; m.loop = true; m.connect(mus); m.start(); window.__muzik = b.duration; }).catch(() => { });
     } catch (e) { ac = null; }
   }
-  function apply() { if (master) master.gain.value = save.ses ? 0.5 : 0; }
+  function apply() { if (master) master.gain.value = save.ses ? 0.5 : 0; if (mus) mus.gain.value = save.muzik ? 0.3 : 0; }
   function noise(dur, f, q, vol, type) { if (!ac) return; const s = ac.createBufferSource(); s.buffer = nb; const fl = ac.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02); }
   function tone(f0, f1, dur, vol, type, delay) { if (!ac) return; const o = ac.createOscillator(); o.type = type || 'sine'; const g = ac.createGain(); const t = ac.currentTime + (delay || 0); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); }
   return {
@@ -58,6 +61,11 @@ const Audio = (() => {
     drum() { tone(70, 45, 0.18, 0.25, 'sine'); },
     ui() { tone(600, 800, 0.05, 0.07, 'square'); },
     win() { [220, 277, 330, 440].forEach((f, i) => tone(f, f, 0.5, 0.14, 'triangle', i * 0.15)); },
+    aim() { tone(180, 420, 0.4, 0.07, 'sawtooth'); },
+    throw() { for (let i = 0; i < 4; i++) tone(520 - i * 40, 260, 0.09, 0.07, 'triangle', i * 0.1); noise(0.3, 1500, 1, 0.14); },
+    catch() { tone(240, 160, 0.08, 0.14, 'square'); noise(0.06, 900, 1, 0.12); },
+    clash() { tone(1800, 1200, 0.35, 0.12, 'square'); tone(2600, 2100, 0.25, 0.07, 'sine'); },
+    empty() { tone(140, 100, 0.08, 0.1, 'square'); },
     windGain(v) { if (wind) wind.gain.value = v; },
   };
 })();
@@ -125,6 +133,7 @@ const MENU = [
   { id: 'silah2', label: () => 'Rakip / 2P silahı: ' + (save.silah2 ? B.WEAPONS[save.silah2 - 1].ad : 'Rastgele'), desc: () => save.silah2 ? WDESC[save.silah2 - 1] : 'her maç başka silah (Kolay rakip hep balta)' },
   { id: 'zorluk', label: () => 'Zorluk: ' + ['Kolay', 'Normal', 'Zor'][save.zorluk], desc: () => ['dalgın rakip · köprüden düşmezsin', 'dikkatli rakip', 'okuyan rakip · yem olmaz'][save.zorluk] },
   { id: 'ses', label: () => 'Ses: ' + (save.ses ? 'Açık' : 'Kapalı'), desc: '' },
+  { id: 'muzik', label: () => 'Müzik: ' + (save.muzik ? 'Açık' : 'Kapalı'), desc: '' },
   { id: 'yardim', label: () => 'Nasıl oynanır', desc: '' },
 ];
 const WDESC = ['dengeli: orta menzil, orta hız', 'uzun menzil, yavaş kalkar · dibi kör: çok yakına işlemez', 'kısa menzil · çabuk toparlanır · çevik'];
@@ -149,16 +158,16 @@ function newGame(mode, seed, skillOverride) {
 // ------------------------------------------------------------------ girdi
 const keys = new Set(), pressed = new Set();
 const BIND = {
-  1: { fwd: ['KeyD'], back: ['KeyA'], step: ['KeyW'], dodge: ['KeyS'], hit: ['KeyF', 'Space'] },
-  2: { fwd: ['ArrowLeft'], back: ['ArrowRight'], step: ['ArrowUp'], dodge: ['ArrowDown'], hit: ['Enter', 'KeyL', 'Numpad0', 'NumpadEnter'] },
+  1: { fwd: ['KeyD'], back: ['KeyA'], step: ['KeyW'], dodge: ['KeyS'], hit: ['KeyF', 'Space'], thr: ['KeyQ', 'KeyG'] },
+  2: { fwd: ['ArrowLeft'], back: ['ArrowRight'], step: ['ArrowUp'], dodge: ['ArrowDown'], hit: ['Enter', 'KeyL', 'Numpad0', 'NumpadEnter'], thr: ['ShiftRight', 'KeyK', 'NumpadDecimal'] },
 };
 const any = (l) => l.some(k => keys.has(k)), anyP = (l) => l.some(k => pressed.has(k));
 const padPrev = [{}, {}];
 function pad(i) {
   const ps = navigator.getGamepads ? navigator.getGamepads() : []; const p = ps && ps[i]; if (!p) return null;
   const b = n => !!(p.buttons[n] && p.buttons[n].pressed);
-  const now = { hit: b(0), dodge: b(2) || b(4), step: b(3) || b(5) };
-  const o = { hit: now.hit && !padPrev[i].hit, dodge: now.dodge && !padPrev[i].dodge, step: now.step && !padPrev[i].step };
+  const now = { hit: b(0), dodge: b(2) || b(4), step: b(3) || b(5), thr: b(1) };
+  const o = { hit: now.hit && !padPrev[i].hit, dodge: now.dodge && !padPrev[i].dodge, step: now.step && !padPrev[i].step, thr: now.thr && !padPrev[i].thr };
   padPrev[i] = now;
   let ax = p.axes[0] || 0; if (b(14)) ax = -1; if (b(15)) ax = 1;
   o.ax = Math.abs(ax) > 0.3 ? ax : 0;
@@ -167,14 +176,14 @@ function pad(i) {
 function playerInput(n) {
   const b = BIND[n], dir = n === 1 ? 1 : -1;
   let move = (any(b.fwd) ? 1 : 0) - (any(b.back) ? 1 : 0);
-  let hit = anyP(b.hit), step = anyP(b.step), back = anyP(b.dodge);
+  let hit = anyP(b.hit), step = anyP(b.step), back = anyP(b.dodge), thr = anyP(b.thr);
   if (app.mode !== 'iki' && n === 1) {           // tek kişide oklar + Enter da 1. oyuncuya
     const b2 = { fwd: ['ArrowRight'], back: ['ArrowLeft'], step: ['ArrowUp'], dodge: ['ArrowDown'], hit: ['Enter', 'KeyL'] };
-    move += (any(b2.fwd) ? 1 : 0) - (any(b2.back) ? 1 : 0); hit = hit || anyP(b2.hit); step = step || anyP(b2.step); back = back || anyP(b2.dodge);
+    move += (any(b2.fwd) ? 1 : 0) - (any(b2.back) ? 1 : 0); hit = hit || anyP(b2.hit); step = step || anyP(b2.step); back = back || anyP(b2.dodge); thr = thr || anyP(BIND[2].thr);
   }
   const p = pad(n - 1);
-  if (p) { if (p.ax) move = Math.sign(p.ax) * dir; hit = hit || p.hit; step = step || p.step; back = back || p.dodge; }
-  return { move: Math.max(-1, Math.min(1, move)), hit, step, back };
+  if (p) { if (p.ax) move = Math.sign(p.ax) * dir; hit = hit || p.hit; step = step || p.step; back = back || p.dodge; thr = thr || p.thr; }
+  return { move: Math.max(-1, Math.min(1, move)), hit, step, back, thr };
 }
 window.addEventListener('keydown', e => {
   Audio.init();
@@ -188,8 +197,8 @@ function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX -
 cv.addEventListener('mousedown', e => { Audio.init(); const [x, y] = toWorld(e); uiClick(x, y); });
 cv.addEventListener('mousemove', e => { if (app.screen !== 'menu') return; const [x, y] = toWorld(e); const i = menuHit(x, y); if (i >= 0) app.sel = i; });
 
-const MY0 = 290, MSTEP = 41;
-function menuHit(x, y) { for (let i = 0; i < MENU.length; i++) if (Math.abs(y - (MY0 + i * MSTEP)) < 21 && Math.abs(x - 640) < 220) return i; return -1; }
+const MY0 = 286, MSTEP = 38;
+function menuHit(x, y) { for (let i = 0; i < MENU.length; i++) if (Math.abs(y - (MY0 + i * MSTEP)) < 19 && Math.abs(x - 640) < 220) return i; return -1; }
 function menuDo(i) {
   const m = MENU[i]; Audio.ui();
   if (['tek', 'iki', 'izle'].includes(m.id)) newGame(m.id);
@@ -198,6 +207,7 @@ function menuDo(i) {
   else if (m.id === 'silah2') { save.silah2 = (save.silah2 + 1) % 4; writeSave(); }
   else if (m.id === 'zorluk') { save.zorluk = (save.zorluk + 1) % 3; writeSave(); }
   else if (m.id === 'ses') { save.ses = !save.ses; writeSave(); Audio.apply(); }
+  else if (m.id === 'muzik') { save.muzik = !save.muzik; writeSave(); Audio.apply(); }
   else if (m.id === 'yardim') app.screen = 'yardim';
 }
 function uiKey(code) {
@@ -234,7 +244,7 @@ function endContinue() {
 }
 
 // ------------------------------------------------------------------ olaylar
-const STATE_TR = { hazir: 'beklerken', yuru: 'yürürken', adim: 'ileri adım atarken', geri: 'geri adım atarken', kaldir: 'balta kaldırırken', vur: 'vururken', toparla: 'ıskaladıktan sonra toparlanırken' };
+const STATE_TR = { hazir: 'beklerken', yuru: 'yürürken', adim: 'ileri adım atarken', geri: 'geri adım atarken', kaldir: 'balta kaldırırken', vur: 'vururken', toparla: 'ıskaladıktan sonra toparlanırken', firlat: 'fırlatmaya hazırlanırken' };
 function name(side) { const c = app.game.ctrl[side]; if (app.mode === 'iki') return side ? '2P' : '1P'; if (app.mode === 'izle') return side ? 'BOYNUZ' : 'ATKI'; return c === 'bot' ? 'RAKİP' : 'SEN'; }
 function banner(s, col, dur) { app.banner = { s, col: col || PAL.kemik, t: 0, dur: dur || 1.2 }; }
 function blood(x, side) {
@@ -253,11 +263,17 @@ function handleEvents() {
       case 'back': Audio.back(); dust(f.x, 4, -f.dir); break;
       case 'dash': Audio.dash(); dust(f.x, 4, f.dir); break;
       case 'window': Audio.window(); break;
+      case 'aim': Audio.aim(); break;
+      case 'throw': Audio.throw(); break;
+      case 'catch': Audio.catch(); break;
+      case 'empty': Audio.empty(); if (app.game.ctrl[e.side] !== 'bot') banner('ELİN BOŞ', PAL.kemikSoluk, 0.5); break;
+      case 'duck': Audio.window(); banner('ALTINDAN GEÇTİ', e.side === 0 ? PAL.kemik : PAL.kan, 0.7); break;
+      case 'clash': Audio.clash(); app.shake = 4; for (let i = 0; i < 16; i++) app.fx.push({ x: px(e.x), y: GROUND - 26, vx: (Math.random() - 0.5) * 120, vy: -20 - Math.random() * 60, t: 0, life: 0.4 + Math.random() * 0.4, c: PAL.kemik, g: 160 }); banner('HAVADA ÇARPIŞTI', PAL.kemik, 0.9); break;
       case 'kill': {
         Audio.kill(); blood(e.x, e.side); app.slow = 0.55; app.flash = 0.07; app.shake = 5;
         const vw = g.f[e.victim].w, kw = g.f[e.side].w;
         const how = e.victimState === 'kaldir' ? vw.ad.toLocaleLowerCase('tr') + ' kaldırırken' : (STATE_TR[e.victimState] || '');
-        app.reason = `${name(e.victim)} ${how} vuruldu` + (e.counter ? ' · karşı atak!' : '') + (e.victimState === 'adim' || e.victimState === 'yuru' ? ` (${WGEN[kw.id]} içine yürüdü)` : e.victimState === 'toparla' ? ' (ıskalamanın bedeli)' : '');
+        app.reason = `${name(e.victim)} ${how} vuruldu` + (e.counter ? ' · karşı atak!' : '') + (e.thrown ? ' (fırlatılan ' + kw.ad.toLocaleLowerCase('tr') + ')' : e.victimState === 'adim' || e.victimState === 'yuru' ? ` (${WGEN[kw.id]} içine yürüdü)` : e.victimState === 'toparla' ? ' (ıskalamanın bedeli)' : '');
         break;
       }
       case 'double': Audio.double(); app.slow = 0.6; app.flash = 0.1; app.reason = 'İki balta aynı anda indi: tur yeniden.'; banner('ÇİFTE ÖLÜM', PAL.kan, 1.4); break;
@@ -335,6 +351,8 @@ function drawFighter(f, g) {
   if (st === 'adim') { lean = 3; axeA = POSE.rest + 0.2; }
   if (st === 'geri') { lean = -3; axeA = POSE.rest - 0.3; }
   if (st === 'kaldir') { const k = Math.min(1, t / (f.fast ? f.w.fastWindup : f.w.windup)); axeA = POSE.rest + (POSE.raised - POSE.rest) * (1 - (1 - k) * (1 - k)); lean = -2 * k; crouch = k; }
+  if (st === 'firlat') { const k = Math.min(1, t / C.throwT); axeA = POSE.rest + (-3.6 - POSE.rest) * k; lean = -4 * k; crouch = 2 * k; }
+  if (f.axe) axeA = 0.1;
   if (st === 'vur') { axeA = POSE.strike; lean = 5; crouch = 2; }
   if (st === 'toparla') { const k = Math.min(1, t / f.w.recover); axeA = POSE.low + (POSE.rest - POSE.low) * Math.max(0, (k - 0.6) / 0.4); lean = 4 * (1 - k); crouch = 4 * (1 - k); }
   if (st === 'olu') { drawDead(f); return; }
@@ -342,6 +360,18 @@ function drawFighter(f, g) {
   // karşı pencere: ayak altında yanıp sönen kırmızı çizgi
   if (f.win > 0) { const w = Math.max(2, Math.round(28 * f.win / (f.w.window || C.window))); rect(x - w / 2, GROUND + 1, w, 2, PAL.kan); }   // daralan karşı penceresi
   drawStanding(f, x, GROUND, lean, axeA, crouch);
+}
+// uçan ya da ipiyle çekilen silah
+function drawAxe(f) {
+  const a = f.axe; if (!a || f.st === 'dus') return;
+  const x = px(a.x), y = GROUND - 27, d = f.dir, hx = px(f.x) + d * 10, hy = GROUND - 29;
+  const n = Math.max(2, Math.abs(x - hx) / 3 | 0);                 // ip: noktalı, giderken gergin, dönerken sarkık
+  for (let i = 0; i < n; i++) { const t = i / n; rect(hx + (x - hx) * t, hy + (y - hy) * t + Math.sin(t * Math.PI) * (a.back ? 9 : 2), 1, 1, PAL.kemikSoluk); }
+  const w = f.w.id, ang = w === 'mizrak' ? (d > 0 ? 0 : Math.PI) : app.t * 26 * d * (a.back ? -0.5 : 1), ux = Math.cos(ang), uy = Math.sin(ang);
+  const P = (q, v) => [x + ux * q - uy * v, y + uy * q + ux * v], col = a.back ? PAL.kemikSoluk : Math.floor(app.t * 24) % 2 ? PAL.kan : PAL.kemik;
+  const L = w === 'mizrak' ? 17 : 8;
+  line(...P(-L, 0), ...P(L, 0), PAL.kemikSoluk, 1);
+  if (w === 'balta') poly([P(3, 0), P(9, 0), P(11, 7), P(1, 7)], col); else if (w === 'mizrak') poly([P(L, -3), P(L + 9, 0), P(L, 3)], col); else line(...P(-3, 0), ...P(12, 0), col, 2);
 }
 function drawStanding(f, x, gy, lean, ang, crouch) {
   const d = f.dir, side = f.side, body = PAL.kemik;
@@ -367,12 +397,13 @@ function drawStanding(f, x, gy, lean, ang, crouch) {
   const ux = Math.cos(ang) * d, uy = Math.sin(ang);
   const hand = [hx + ux * 9, sh + 2 + uy * 9];
   line(hx, sh + 2, hand[0], hand[1], body, 2);
+  if (f.axe) return;                                   // silah havada: eller boş
   const wid = f.w.id, shaft = wid === 'mizrak' ? 34 : wid === 'kilic' ? 4 : 22;
   const tip = [hand[0] + ux * shaft, hand[1] + uy * shaft];
   const vx = -Math.sin(ang) * d, vy = Math.cos(ang);
   const P = (a, b) => [tip[0] + ux * a + vx * b, tip[1] + uy * a + vy * b];
-  const raising = f.st === 'kaldir';
-  const kRaise = raising ? Math.min(1, f.t / (f.fast ? f.w.fastWindup : f.w.windup)) : 0;
+  const raising = f.st === 'kaldir' || f.st === 'firlat';
+  const kRaise = raising ? Math.min(1, f.t / (f.st === 'firlat' ? C.throwT : f.fast ? f.w.fastWindup : f.w.windup)) : 0;
   const col = raising && kRaise > 0.35 && Math.floor(app.t * 24) % 2 === 0 ? PAL.kan : body;   // kalkan silah kırmızı yanıp söner
   if (wid === 'mizrak') {          // uzun sap, sivri temren
     line(hand[0] - ux * 8, hand[1] - uy * 8, tip[0], tip[1], PAL.kemikSoluk, 1);
@@ -445,6 +476,7 @@ function drawWorld(g) {
       lx.globalAlpha = 1;
     }
     g.f.forEach(f => drawFighter(f, g));
+    g.f.forEach(drawAxe);
   }
 }
 
@@ -460,15 +492,15 @@ function drawHud(g) {
   const n0 = name(0), n1 = name(1);
   text(n0, 40, 46, 26, PAL.kemik, 'left');
   text(n1, W - 40, 46, 26, PAL.kemik, 'right');
-  text(g.f[0].w.ad, 40, 118, 18, PAL.kemikSoluk, 'left');
-  text(g.f[1].w.ad, W - 40, 118, 18, PAL.kemikSoluk, 'right');
+  text(g.f[0].axe ? 'el boş' : g.f[0].w.ad, 40, 118, 18, g.f[0].axe ? PAL.kan : PAL.kemikSoluk, 'left');
+  text(g.f[1].axe ? 'el boş' : g.f[1].w.ad, W - 40, 118, 18, g.f[1].axe ? PAL.kan : PAL.kemikSoluk, 'right');
   for (let i = 0; i < C.roundsToWin; i++) { axeIcon(40 + i * 30, 70, i < g.f[0].score, PAL.kemik); axeIcon(W - 58 - i * 30, 70, i < g.f[1].score, PAL.kan); }
   if (app.mode === 'seri') text(`SERİ ${app.streak} · rakip ${['kolay', 'normal', 'zor'][app.skill]}`, 640, 46, 20, PAL.kemikSoluk);
   else if (app.mode !== 'iki' && app.mode !== 'izle') text(['KOLAY', 'NORMAL', 'ZOR'][app.skill], 640, 46, 18, PAL.kemikSoluk);
   if (app.mode === 'izle') text('İZLE · herhangi bir tuş: menü', 640, H - 40, 18, PAL.kemikSoluk);
   else if (g.round === 1 && g.rt < 8 && g.phase === 'duel') {
-    if (app.mode === 'iki') { text('1P: A/D yürü · W ileri adım · S geri adım · F vur', 330, H - 40, 17, PAL.kemikSoluk); text('2P: ←/→ yürü · ↑ ileri · ↓ geri · Enter vur', 950, H - 40, 17, PAL.kemikSoluk); }
-    else text('A/D ya da ←/→ yürü · W/↑ ileri adım · S/↓ geri adım · F/Boşluk/Enter vur', 640, H - 40, 18, PAL.kemikSoluk);
+    if (app.mode === 'iki') { text('1P: A/D yürü · W ileri adım · S geri adım · F vur · Q fırlat', 330, H - 40, 17, PAL.kemikSoluk); text('2P: ←/→ yürü · ↑ ileri · ↓ geri · Enter vur · K fırlat', 950, H - 40, 17, PAL.kemikSoluk); }
+    else text('A/D ya da ←/→ yürü · W/↑ ileri adım · S/↓ geri adım · F/Boşluk vur · Q fırlat', 640, H - 40, 18, PAL.kemikSoluk);
   }
   if (app.reason && g.phase === 'end') text(app.reason, 640, 610, 24, PAL.kemik);
   if (app.banner) { const b = app.banner, a = Math.min(1, b.t * 8, (b.dur - b.t) * 4); ctx.globalAlpha = Math.max(0, a); text(b.s, 640, 170, 52, b.col); ctx.globalAlpha = 1; }
@@ -483,8 +515,8 @@ function drawEnd(g) {
   text(title, 640, 240, 48, w === 0 ? PAL.kemik : PAL.kan);
   text(`${g.f[0].score} — ${g.f[1].score}`, 640, 300, 40, PAL.kemik);
   const s0 = g.f[0].stats, s1 = g.f[1].stats;
-  const rows = [['vuruş', s0.swings, s1.swings], ['ıskalama', s0.whiffs, s1.whiffs], ['karşı atak', s0.counters, s1.counters], ['geri adım', s0.backsteps, s1.backsteps], ['düşme', s0.falls, s1.falls]];
-  rows.forEach((r, i) => { const y = 350 + i * 30; text(String(r[1]), 470, y, 20, PAL.kemik); text(r[0], 640, y, 18, PAL.kemikSoluk); text(String(r[2]), 810, y, 20, PAL.kan); });
+  const rows = [['vuruş', s0.swings, s1.swings], ['ıskalama', s0.whiffs, s1.whiffs], ['karşı atak', s0.counters, s1.counters], ['geri adım', s0.backsteps, s1.backsteps], ['fırlatma', s0.throws, s1.throws], ['düşme', s0.falls, s1.falls]];
+  rows.forEach((r, i) => { const y = 344 + i * 28; text(String(r[1]), 470, y, 20, PAL.kemik); text(r[0], 640, y, 18, PAL.kemikSoluk); text(String(r[2]), 810, y, 20, PAL.kan); });
   if (app.mode === 'seri') text(w === 0 ? `Seri: ${app.streak + 1} · sıradaki rakip güçlenir` : `Seri bitti: ${app.streak} · en iyi ${save.seriEnIyi}`, 640, 512, 18, PAL.kemikSoluk);
   const cont = app.mode === 'seri' ? (w === 0 ? 'Sıradaki (Enter)' : 'Baştan (Enter)') : 'Rövanş (Enter)';
   ctx.strokeStyle = PAL.kemik; ctx.lineWidth = 3; ctx.strokeRect(420, 538, 220, 44); text(cont, 530, 560, 20, PAL.kemik);
@@ -512,12 +544,13 @@ function drawHelp() {
     ['Karşı atak', 'Pencerede vurursan balta hızlı kalkar ve öne atılırsın.'],
     ['Köprü', 'Kenardan düşen kaybeder. 20 saniyeden sonra sis kenarlardan daralır.'],
     ['Çifte ölüm', 'İki vuruş aynı anda inerse tur yeniden oynanır.'],
+    ['Fırlat', 'Silahın ipiyle uçar. Iskalarsa dönene dek elin boş. İleri adım altından geçer.'],
     ['Silahlar', 'Balta dengeli. Mızrak uzun ama yavaş, dibi kör. Kılıç kısa ama çabuk.'],
   ];
-  L.forEach((r, i) => { text(r[0], 190, 160 + i * 46, 22, PAL.kan, 'left'); text(r[1], 345, 160 + i * 46, 18, PAL.kemik, 'left'); });
-  text('1P: A/D yürü · W ileri adım · S geri adım · F/Boşluk vur', 640, 545, 18, PAL.kemikSoluk);
-  text('2P: ←/→ yürü · ↑ ileri adım · ↓ geri adım · Enter/L vur', 640, 575, 18, PAL.kemikSoluk);
-  text('Kol: çubuk/yön · A vur · X/LB geri adım · Y/RB ileri adım       Esc: geri', 640, 610, 16, PAL.kemikSoluk);
+  L.forEach((r, i) => { text(r[0], 190, 152 + i * 43, 22, PAL.kan, 'left'); text(r[1], 345, 152 + i * 43, 18, PAL.kemik, 'left'); });
+  text('1P: A/D yürü · W ileri adım · S geri adım · F/Boşluk vur · Q/G fırlat', 640, 549, 18, PAL.kemikSoluk);
+  text('2P: ←/→ yürü · ↑ ileri adım · ↓ geri adım · Enter/L vur · K/Sağ Shift fırlat', 640, 578, 18, PAL.kemikSoluk);
+  text('Kol: çubuk/yön · A vur · X/LB geri adım · Y/RB ileri adım · B fırlat       Esc: geri', 640, 610, 16, PAL.kemikSoluk);
 }
 
 function render() {
