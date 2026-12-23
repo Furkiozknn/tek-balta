@@ -158,7 +158,7 @@ Yayından önce:
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
 
-- Telefon: yan tutunca çentik sağdaysa duraklat düğmesi RAKİP yazısının ve ilk baltanın üstünde; dik tutunca üst çentikte ayar düğmesi başlığın son harfini örtüyor.
+- Telefon: yan tutunca çentik sağdaysa duraklat düğmesi RAKİP yazısının ve ilk baltanın üstünde.
 - Yenilgi yazısı nedeni söylesin ("ıskaladın, toparlanırken vuruldun: önce geri adım at").
 - Kolay rakip, yerinde durup sürekli vuran oyuncuya uyum sağlasın; aynı zorlukta arka arkaya galibiyette demir azalsın.
 - Uzun sap açıklamasına sayı (menzil +%5) yazılsın, etkisi büyüsün.
