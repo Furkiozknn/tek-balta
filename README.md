@@ -31,6 +31,7 @@ Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
 ## Market
 
 Menüdeki Market satırından, B tuşundan ya da düello sonundan açılır. Gerçek parayla satış yoktur.
+Ürünler standart, nadir, altın ve efsane diye ayrılır; efsane parayla alınmaz, yalnız oyundaki bir başarıyla açılır.
 
 - **Demir**: aldığın her can 3 demir, karşı atak ve fırlatmayla alınan can 2 fazlasını verir. Bota karşı galibiyet 8, 14 ya da 22 demir ekler.
 - **Rün**: Normal ve Zor galibiyetten, 5-0 biten düellodan ve serideki her üçüncü galibiyetten gelir.
@@ -87,6 +88,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.8.0`: kısa ara sahneler: uçurumdaki köprü ve Boynuz, son balta öncesi, şafakta geçiş ve uçuruma düşen atkı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.9.0`: gerçek kayıt sesler: savurma, isabet, silahların çarpışması, köprüde tahta ve gölde kar adımı, çatlayan buz, ara ara gıcırdayan köprü.
 - `v0.10.0`: oyun içi market: demir ve rünle silah ustalığı, düello çantası, atkılar, başlıklar ve gece renkleri; seviye, stok ve başarı kilitleriyle. İki kişilik düelloda donanım kapalı.
+- `v0.11.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Seri tacı ve Kan ayı artık parayla değil, galibiyetle açılır.
 
 ## Lisans
 

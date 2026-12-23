@@ -1,6 +1,7 @@
 // Market: oyunda kazanılan kaynakla alışveriş. Seviye kilidi, kademe ve stok sınırı, takılan ürünler. Gerçek para yoktur.
 // Ürünleri ve cüzdanı oyun verir (Market.kur); bu dosya kuralları ve ekranı taşır, bütün web oyunlarında aynıdır.
-//   ürün: { id, grup, ad:[tr,en], acik:[tr,en], ikon | renk, fiyat:[{para:n}…], sv:[…], max, tur:'tek'|'kademe'|'stok', yer, kosul() }
+//   ürün: { id, grup, ad:[tr,en], acik:[tr,en], ikon | renk, fiyat:[{para:n}…], sv:[…], max, tur:'tek'|'kademe'|'stok', yer, kosul(), kd }
+//   kd (kademe rozeti): yoksa standart · 'n' nadir · 'a' altın · 'e' efsane; efsane parayla alınmaz, yalnız kosul() ile açılır
 //   tek: bir kez alınır, `yer` varsa takılıp çıkarılır · kademe: fiyat/sv dizisi kadar yükselir · stok: en çok `max` taşınır, kullanınca azalır
 (function () {
   'use strict';
@@ -45,6 +46,9 @@
     kilit: 'M6 10V7a6 6 0 0112 0v3h1v11H5V10zm3 0h6V7a3 3 0 00-6 0z', bomba: 'M10 8a7 7 0 100 14 7 7 0 000-14zM13 7l3-3 2 2-3 3zM18 3l1-2 1 2 2 1-2 1-1 2-1-2-2-1z', balta: 'M4 20L14 8l2 2L6 22zM12 3c4-2 8 0 9 4-1 4-4 6-8 5l3-3-4-3z', kitap: 'M4 3h7l1 1 1-1h7v16h-7l-1 1-1-1H4zM12 6v12',
     tas: 'M3 17l3-9 6-4 7 3 2 8-5 6H7z', kule: 'M5 22V9H4V3h3v2h3V3h4v2h3V3h3v6h-1v13h-5v-5h-4v5z', firca: 'M20 2L9 13l2 2L22 4zM8 14c-3 0-3 3-6 6 4 2 9 1 9-3z', nota: 'M9 3l11-2v14a3 3 0 11-2-2.800V6L11 7.500V18a3 3 0 11-2-2.800z', goz: 'M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 3a4 4 0 110 8 4 4 0 010-8z', kutu: 'M3 7l9-5 9 5v10l-9 5-9-5zM12 12v9M3 7l9 5 9-5', kanat: 'M2 6c7-2 13 0 20 8-5-1-7 0-9 3-1-3-3-4-6-4 1-2-1-5-5-7z',
   };
+  const KD = { s: ['Standart', 'Standard'], n: ['Nadir', 'Rare'], a: ['Altın', 'Gold'], e: ['Efsane', 'Legendary'] };
+  const KDN = { s: ['erken açılır', 'opens early'], n: ['seviye atladıkça açılır', 'opens as you level up'], a: ['en gösterişlileri', 'the showiest ones'], e: ['parayla alınmaz, başarıyla açılır', 'not for sale, earned by a feat'] };
+  const rozet = k => `<span class="mk-kd mk-${k}">${D(KD[k])}</span>`;
   const SA = () => D(a.seviyeAd || ['Seviye', 'Level']);
   const ikon = u => u.renk ? `<i class="mk-renk" style="background:${u.renk}"></i>` : `<svg viewBox="0 0 24 24"><path d="${IKON[u.ikon] || IKON.kutu}"/></svg>`;
   const para = p => a.paralar.find(q => q.id === p), PA = (p, n) => n === 1 && EN() ? D(para(p).ad).replace(/s$/, '') : D(para(p).ad), fiyatYazi = f => Object.keys(f).map(p => `<span class="mk-f"><i style="background:${para(p).renk}"></i>${S(f[p])} ${PA(p, f[p])}</span>`).join(' + ');
@@ -55,19 +59,19 @@
     if (d.dolu && u.tur !== 'stok' && u.yer) dg = `<button data-tak="${u.id}" class="${takili ? 'on' : ''}">${takili ? Y('Kullanılıyor', 'In use') : Y('Kullan', 'Use')}</button>`;
     else if (d.dolu) dg = `<button disabled>${u.tur === 'stok' ? Y('Stok dolu', 'Stock full') : Y('Tamamlandı', 'Maxed')}</button>`;
     else {
-      not = d.kilit ? Y(SA() + ' ' + d.gerek + ' gerekir, seninki ' + SV(), 'Needs ' + SA().toLowerCase() + ' ' + d.gerek + ', yours is ' + SV())
+      not = d.kilit && !(d.kosul && u.kd === 'e') ? Y(SA() + ' ' + d.gerek + ' gerekir, seninki ' + SV(), 'Needs ' + SA().toLowerCase() + ' ' + d.gerek + ', yours is ' + SV())
         : d.kosul ? D(d.kosul) : d.eksik.map(([p, n]) => S(n) + ' ' + PA(p, n) + Y(' eksik', ' short')).join(', ');
-      dg = `<button data-al="${u.id}" ${d.alinir ? '' : 'disabled'}>${d.kilit || d.kosul ? '<svg viewBox="0 0 24 24"><path d="' + IKON.kilit + '"/></svg>' : ''}${fiyatYazi(d.fiyat) || (d.kosul ? Y('Kilitli', 'Locked') : Y('Al', 'Get'))}</button>`;
+      dg = `<button data-al="${u.id}" ${d.alinir ? '' : 'disabled'}>${d.kilit || d.kosul ? '<svg viewBox="0 0 24 24"><path d="' + IKON.kilit + '"/></svg>' : ''}${fiyatYazi(d.fiyat) || (d.kosul || d.kilit ? Y('Kilitli', 'Locked') : Y('Al', 'Get'))}</button>`;
     }
     const ac = u.tur === 'stok' && d.n ? `<button data-kapali="${u.id}" class="mk-ince ${k.kapali[u.id] ? '' : 'on'}">${k.kapali[u.id] ? Y('Sıradaki oyunda: kapalı', 'Next game: off') : Y('Sıradaki oyunda: açık', 'Next game: on')}</button>` : '';
-    return `<div class="mk-kart${d.kilit || d.kosul ? ' kilitli' : ''}${takili ? ' takili' : ''}" data-id="${u.id}"><div class="mk-ust">${ikon(u)}<div><b>${D(u.ad)}</b><em>${sinir}</em></div></div><p>${D(u.acik)}</p>${not ? `<small>${not}</small>` : ''}<div class="mk-dg">${dg}${ac}</div></div>`;
+    return `<div class="mk-kart mk-c${u.kd || 's'}${d.kilit || d.kosul ? ' kilitli' : ''}${takili ? ' takili' : ''}" data-id="${u.id}"><div class="mk-ust">${ikon(u)}<div><b>${D(u.ad)}</b><em>${sinir}</em></div>${rozet(u.kd || 's')}</div><p>${D(u.acik)}</p>${not ? `<small>${not}</small>` : ''}<div class="mk-dg">${dg}${ac}</div></div>`;
   }
   function ciz() {
     if (!kok) return; const x = a.sv ? a.sv() : (xp => { const n = seviye(xp), b = esik(n), s = esik(n + 1); return { n, oran: (xp - b) / (s - b), not: ['Sonraki seviyeye ' + S(s - xp), 'Next level in ' + S(s - xp)] }; })(a.xp()), c = a.cuzdan(), kay = kok.querySelector('.mk-liste'), y = kay ? kay.scrollTop : 0;
     const odak = kok.contains(document.activeElement) && document.activeElement.closest('.mk-kart'), oid = odak && odak.dataset.id;
     kok.innerHTML = `<div class="mk-ic"><div class="mk-bas"><h2>${D(a.baslik || ['Market', 'Shop'])}</h2><div class="mk-cuz">${a.paralar.map(p => `<span><i style="background:${p.renk}"></i><b>${S(c[p.id] || 0)}</b> ${D(p.ad)}</span>`).join('')}</div>
 <div class="mk-sv"><b>${SA()} ${x.n}</b><div><i style="width:${Math.round(x.oran * 100)}%"></i></div><small>${D(x.not)}</small></div><button class="mk-kapat" data-kapat aria-label="${Y('Kapat', 'Close')}">×</button></div>
-<div class="mk-liste">${a.gruplar.map(g => `<h3>${D(g.ad)}</h3>${g.not ? `<p class="mk-not">${D(g.not)}</p>` : ''}<div class="mk-izgara">${a.urunler.filter(u => u.grup === g.id).map(kart).join('')}</div>`).join('')}<p class="mk-not">${D(a.nasil)}</p></div></div>`;
+<div class="mk-liste"><p class="mk-lej">${['s', 'n', 'a', 'e'].map(k => `<span>${rozet(k)} ${D(KDN[k])}</span>`).join('')}</p>${a.gruplar.map(g => `<h3>${D(g.ad)}</h3>${g.not ? `<p class="mk-not">${D(g.not)}</p>` : ''}<div class="mk-izgara">${a.urunler.filter(u => u.grup === g.id).map(kart).join('')}</div>`).join('')}<p class="mk-not">${D(a.nasil)}</p></div></div>`;
     kok.querySelector('.mk-liste').scrollTop = y;
     const hedef = oid && kok.querySelector(`[data-id="${oid}"] button:not(:disabled)`); if (hedef) hedef.focus({ preventScroll: true });
   }
@@ -95,9 +99,11 @@
 .mk-cuz{display:flex;gap:6px 14px;flex-wrap:wrap}.mk-cuz span{white-space:nowrap}.mk-f{white-space:nowrap}.mk-cuz i,.mk-f i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}.mk-cuz b{font-size:17px;font-variant-numeric:tabular-nums}
 .mk-sv{flex:1 1 190px;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}.mk-sv div{flex:1;min-width:40px;height:7px;border-radius:4px;background:${r.cizgi || 'rgba(255,255,255,.14)'};overflow:hidden}.mk-sv div i{display:block;height:100%;background:${r.vurgu || '#ffd166'}}.mk-sv small{opacity:.75;font-size:12px}
 .mk .mk-kapat{position:absolute;right:0;top:0;width:44px;height:40px;min-height:0;padding:0;font-size:26px;line-height:1;background:none;border:1.5px solid ${r.cizgi || 'rgba(255,255,255,.3)'};color:inherit}
-.mk-liste{overflow-y:auto;scrollbar-width:thin;scrollbar-color:${r.cizgi || 'rgba(255,255,255,.3)'} transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 2px 18px;flex:1}.mk h3{margin:14px 0 8px;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:inherit;opacity:.9}.mk .mk-not{margin:-4px 0 10px;font-size:13px;opacity:.72}.mk .mk-izgara+.mk-not{margin-top:14px}
-.mk-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}.mk-kart{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:12px;background:${r.kart || 'rgba(255,255,255,.06)'};border:1.5px solid ${r.cizgi || 'rgba(255,255,255,.14)'}}.mk-kart.takili{border-color:${r.vurgu || '#ffd166'}}.mk-kart.kilitli .mk-ust,.mk-kart.kilitli p{opacity:.55}
+.mk-liste{overflow-y:auto;scrollbar-width:thin;scrollbar-color:${r.cizgi || 'rgba(255,255,255,.3)'} transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 5px 18px 4px;flex:1}.mk h3{margin:14px 0 8px;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:inherit;opacity:.9}.mk .mk-not{margin:-4px 0 10px;font-size:13px;opacity:.72}.mk .mk-izgara+.mk-not{margin-top:14px}
+.mk-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}.mk-kart{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:12px;background:${r.kart || 'rgba(255,255,255,.06)'};border:1.5px solid ${r.cizgi || 'rgba(255,255,255,.14)'}}.mk-kart.takili{box-shadow:inset 0 0 0 2px ${r.vurgu || '#ffd166'}}.mk-kart.kilitli .mk-ust>:not(.mk-kd),.mk-kart.kilitli p{opacity:.6}
 .mk-ust{display:flex;gap:10px;align-items:center}.mk-ust svg{width:34px;height:34px;flex:none;fill:${r.vurgu || '#ffd166'};fill-rule:evenodd}.mk-renk{width:34px;height:34px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.mk-ust b{display:block;font-size:15.500px}.mk-ust em{font-style:normal;font-size:12px;opacity:.72}.mk-kart p{margin:0;font-size:13px;flex:1}.mk-kart small{font-size:12.500px;color:${r.uyari || '#ffb38a'}}
+.mk-ust>div{flex:1;min-width:0}.mk-kd{flex:none;align-self:flex-start;padding:2px 7px;border-radius:5px;font-size:11px;line-height:1.35;font-weight:800;background:#5d6470;color:#fff}.mk-n{background:#1f62c9}.mk-a{background:#f2bd36;color:#2a1c00}.mk-e{background:#7a2bb8;box-shadow:0 0 0 1.5px #ffd98a}
+.mk-lej{display:flex;flex-wrap:wrap;gap:5px 16px;margin:10px 0 0;font-size:12.500px}.mk-lej span{white-space:nowrap}.mk-cn{border:2px solid #4b8df0}.mk-ca{border:4px double #e0a526}.mk-ce{border:2px solid #a45be0;outline:1.5px solid #e0a526;outline-offset:2px}
 .mk-dg{display:flex;flex-direction:column;gap:6px}.mk button{font:inherit;font-weight:700;min-height:40px;padding:6px 12px;border-radius:9px;border:1.5px solid transparent;background:${r.vurgu || '#ffd166'};color:${r.vurguYazi || '#241a10'};cursor:pointer;letter-spacing:0;text-transform:none;box-shadow:none;width:auto;margin:0}.mk button svg{width:15px;height:15px;fill:currentColor;fill-rule:evenodd;vertical-align:-2px;margin-right:5px}
 .mk-dg button:disabled{background:${r.cizgi || 'rgba(255,255,255,.12)'};color:inherit;opacity:.8;cursor:default}.mk-dg button[data-tak],.mk-dg .mk-ince{background:none;border-color:${r.vurgu || '#ffd166'};color:inherit}.mk-dg button[data-tak].on{background:${r.vurgu || '#ffd166'};color:${r.vurguYazi || '#241a10'}}.mk-dg .mk-ince{min-height:34px;font-weight:600;font-size:13px}.mk-dg .mk-ince:not(.on){opacity:.6}.mk button:focus-visible{outline:3px solid ${r.metin || '#fff'};outline-offset:2px}
 .mk-kart.yeni{animation:mkyeni .5s ease-out}@keyframes mkyeni{0%{background:${r.vurgu || '#ffd166'}}}@media (prefers-reduced-motion:reduce){.mk-kart.yeni{animation:none}}@media (max-width:560px){.mk-sv{flex-basis:100%}.mk h2{font-size:21px}}@media (max-height:430px){.mk-ic{padding-top:6px}.mk-bas{padding-bottom:6px}.mk h3{margin:8px 0 6px}}`;

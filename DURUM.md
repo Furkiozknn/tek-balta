@@ -119,6 +119,7 @@ Yayından önce:
 
 ## Market
 - Kurallar ve ekran `market.js` (yedi web oyununda aynı dosya, asıl testi `yaris/test/market.test.mjs`). Ürünler ve cüzdan oyunun kendi kodunda, `market` başlığı altında.
+- Kademe: üründe `kd` (yoksa standart, `n` nadir, `a` altın, `e` efsane). Efsanenin fiyatı `[{}]`, koşulu `kosul()`.
 - `save.demir`, `save.un` (toplam, seviye buradan), `save.run`, `save.zorGal`, `save.market`. Eski kayıt ilk açılışta oynanan düellolara göre demir ve rün alır.
 - Donanım `B.Game` seçeneği `ek` ile gider, silah nesnesi kopyalanır; ortak `WEAPONS` tablosu değişmez. `donanim(mode)` tek ve seri dışında `null` döner.
 - Bot-bot ölçümü (Zor, 60 düello): donanımsız 0,43, tam donanım 0,73 galibiyet.
@@ -127,3 +128,6 @@ Yayından önce:
 
 ## v0.10.0 (23.12.2026)
 - Oyun içi market: demir ve rünle silah ustalığı, düello çantası, atkılar, başlıklar ve gece renkleri; seviye, stok ve başarı kilitleriyle. İki kişilik düelloda donanım kapalı.
+
+## v0.11.0 (23.12.2026)
+- Market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Seri tacı ve Kan ayı artık parayla değil, galibiyetle açılır.
