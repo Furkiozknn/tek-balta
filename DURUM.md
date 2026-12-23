@@ -147,3 +147,6 @@ Yayından önce:
 
 ## v0.12.2 (23.12.2026)
 - Telefon yandan dike dönünce ekran küçük kalmaz; oyun uzun süre arkada bekleyip dönünce gökyüzü ve sahne silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
+
+## v0.13.0 (23.12.2026)
+- Ana menüde en üstte tek büyük Oyna düğmesi var, menüde sağ ve sol ok da çalışır. Yeni oyuncu Kolay rakiple başlar, yenilen de en az 5 demir alır, Uzun sapın ilk kademesi baştan açık. Markette ürün alınca düğme yerinden oynamaz.

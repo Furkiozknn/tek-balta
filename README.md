@@ -14,7 +14,7 @@ Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
 
 ## Nasıl oynanır
 
-- Balta kalkınca kırmızı yanıp söner; vuruş menzildeki rakibi tek seferde öldürür. Beş baltayı ilk alan maçı kazanır.
+- Balta kalkınca kırmızı yanıp söner; vuruş menzildeki rakibi tek seferde öldürür. Beş kez vuran maçı kazanır.
 - **Geri adım** ağır başlar ama ardından kısa bir pencere açar: o pencerede vurursan balta hızlı kalkar ve öne atılırsın (karşı atak).
 - Iskalayan açık kalır. Sürekli vurmak işe yaramaz; rakibin kaldırışını oku.
 - Tur 20 saniyeyi geçerse sis köprüyü iki yandan daraltır; kenardan düşen turu kaybeder.
@@ -33,7 +33,7 @@ Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
 Menüdeki Market satırından, B tuşundan ya da düello sonundan açılır. Gerçek parayla satış yoktur.
 Ürünler standart, nadir, altın ve efsane diye ayrılır; efsane parayla alınmaz, yalnız oyundaki bir başarıyla açılır.
 
-- **Demir**: aldığın her can 3 demir, karşı atak ve fırlatmayla alınan can 2 fazlasını verir. Bota karşı galibiyet 8, 14 ya da 22 demir ekler.
+- **Demir**: aldığın her can 3 demir, karşı atak ve fırlatmayla alınan can 2 fazlasını verir. Bota karşı galibiyet 8, 14 ya da 22 demir ekler; yenilen de en az 5 demir alır.
 - **Rün**: Normal ve Zor galibiyetten, 5-0 biten düellodan ve serideki her üçüncü galibiyetten gelir.
 - **Savaşçı ünü**: kazanılan toplam demirle yükselir; ürünlerin çoğu belli bir ünde açılır.
 - Silah ustalığı (Uzun sap, Denge taşı, Çevik ayak; üçer kademe), düello çantası (Can halatı, Buz çivisi, Nazarlık; düello başına birer tane, stok sınırlı), atkılar, başlıklar ve gece renkleri.
@@ -94,6 +94,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Ekran tuşları Android tablette dene
 - `v0.12.0`: telefon ve tablet için yeni düzen: oyun bütün ekranı kaplar, dik de yan da oynanır; Vur, Fırlat, Geri adım ve İleri adım düğmeleri büyüdü, devam edince üçten geri sayar. Müzik dosyası küçüldü, Nasıl oynanır sayfası eklendi, İngilizcede kalan yazılar çevrildi.
 - `v0.12.1`: dokunmatik düğmelerde uzun yazılar iki satıra bölünür, kenara taşmaz.
 - `v0.12.2`: telefon yandan dike dönünce ekran küçük kalmaz; oyun uzun süre arkada bekleyip dönünce gökyüzü ve sahne silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
+- `v0.13.0`: ana menüde en üstte tek büyük Oyna düğmesi var, menüde sağ ve sol ok da çalışır. Yeni oyuncu Kolay rakiple başlar, yenilen de en az 5 demir alır, Uzun sapın ilk kademesi baştan açık. Markette ürün alınca düğme yerinden oynamaz.
 
 ## Lisans
 

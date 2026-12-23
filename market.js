@@ -24,7 +24,7 @@
     a.ode(d.fiyat); const k = a.kayit(); k.al[id] = d.n + 1; if (u.yer) k.tak[u.yer] = id; a.kaydet(); return true;
   }
   function tak(id) { const u = bul(id), k = a.kayit(); if (!u || !u.yer || !sahip(id)) return false; if (k.tak[u.yer] === id) delete k.tak[u.yer]; else k.tak[u.yer] = id; a.kaydet(); return true; }
-  function kullan(id) { const k = a.kayit(); if (!sahip(id) || k.kapali[id]) return false; k.al[id]--; a.kaydet(); return true; }   // stoktan bir tane düşer
+  function kullan(id, girdi) { const k = a.kayit(); if (!sahip(id) || k.kapali[id] && !girdi) return false; k.al[id]--; a.kaydet(); return true; }   // stoktan bir tane düşer; `girdi`: oyuna girmişti, arada kapatılsa da düşer
   const M = K.Market = {
     acik: false, durum: id => durum(bul(id)), sahip, seviye: SV, esik, al, tak, kullan,
     takili: yer => { const id = a.kayit().tak[yer]; return id && sahip(id) ? bul(id) : null; },
@@ -63,8 +63,8 @@
         : d.kosul ? D(d.kosul) : d.eksik.map(([p, n]) => S(n) + ' ' + PA(p, n) + Y(' eksik', ' short')).join(', ');
       dg = `<button data-al="${u.id}" ${d.alinir ? '' : 'disabled'}>${d.kilit || d.kosul ? '<svg viewBox="0 0 24 24"><path d="' + IKON.kilit + '"/></svg>' : ''}${fiyatYazi(d.fiyat) || (d.kosul || d.kilit ? Y('Kilitli', 'Locked') : Y('Al', 'Get'))}</button>`;
     }
-    const ac = u.tur === 'stok' && d.n ? `<button data-kapali="${u.id}" class="mk-ince ${k.kapali[u.id] ? '' : 'on'}">${k.kapali[u.id] ? Y('Sıradaki oyunda: kapalı', 'Next game: off') : Y('Sıradaki oyunda: açık', 'Next game: on')}</button>` : '';
-    return `<div class="mk-kart mk-c${u.kd || 's'}${d.kilit || d.kosul ? ' kilitli' : ''}${takili ? ' takili' : ''}" data-id="${u.id}"><div class="mk-ust">${ikon(u)}<div><b>${D(u.ad)}</b><em>${sinir}</em></div>${rozet(u.kd || 's')}</div><p>${D(u.acik)}</p>${not ? `<small>${not}</small>` : ''}<div class="mk-dg">${dg}${ac}</div></div>`;
+    const ac = u.tur === 'stok' ? `<button data-kapali="${u.id}" class="mk-ince ${k.kapali[u.id] ? '' : 'on'}"${d.n ? '' : ' disabled style="visibility:hidden"'}>${k.kapali[u.id] ? Y('Sıradaki oyunda: kapalı', 'Next game: off') : Y('Sıradaki oyunda: açık', 'Next game: on')}</button>` : '';
+    return `<div class="mk-kart mk-c${u.kd || 's'}${d.kilit || d.kosul ? ' kilitli' : ''}${takili ? ' takili' : ''}" data-id="${u.id}"><div class="mk-ust">${ikon(u)}<div><b>${D(u.ad)}</b><em>${sinir}</em></div>${rozet(u.kd || 's')}</div><p>${D(u.acik)}</p><small>${not || '&nbsp;'}</small><div class="mk-dg">${dg}${ac}</div></div>`;
   }
   function ciz() {
     if (!kok) return; const x = a.sv ? a.sv() : (xp => { const n = seviye(xp), b = esik(n), s = esik(n + 1); return { n, oran: (xp - b) / (s - b), not: ['Sonraki seviyeye ' + S(s - xp), 'Next level in ' + S(s - xp)] }; })(a.xp()), c = a.cuzdan(), kay = kok.querySelector('.mk-liste'), y = kay ? kay.scrollTop : 0;
