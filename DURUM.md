@@ -139,8 +139,8 @@ Yayından önce:
 - Dokunmatik düğmelerde uzun yazılar iki satıra bölünür, kenara taşmaz.
 
 ## Android paketi (23.12.2026)
-- Paket adı `io.github.furkiozknn.tekbalta`, v0.12.2, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`, `__kutular()`.
-- Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.0 ile 37/37, v0.12.1 ile geri tuşu, dönme ve yazı boyu bölümleri 16/16, v0.12.2 ile dönme ve yazı boyu 4/4; imzalı paket aynı tablette kuruldu, hatasız açıldı. 20 dakikada 60 kare, 25 derece, bellek 106 MB, dışarı giden istek yok (v0.12.0).
+- Paket adı `io.github.furkiozknn.tekbalta`, v0.13.1, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`, `__kutular()`.
+- Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.0 ile 37/37, v0.13.1 ile 38/38; imzalı paket aynı tablette kuruldu, hatasız açıldı. 20 dakikada 60 kare, 25 derece, bellek 106 MB, dışarı giden istek yok (v0.12.0).
 - Boyut: APK 2,0 MB, AAB 2,5 MB, kurulu 2,0 MB. Web paketi 2,2 MB'den 1,1 MB'ye indi (`muzik` yeniden sıkıştırıldı).
 - Hedef yaş 13: tek vuruşta ölümlü düello olduğu için çocuk kümesine alınmadı. İki oyunculu klavye modu dokunmatikte gizli.
 - Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
@@ -153,3 +153,13 @@ Yayından önce:
 
 ## v0.13.1 (23.12.2026)
 - Duraklatınca ipucu yazısı kutunun arkasında görünmez; dar telefonda markette kademe açıklaması kesilmez, başlık ayar düğmesine değmez.
+
+## Sonraki güncelleme (liste, 24.12.2026)
+
+23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
+
+- Telefon: yan tutunca çentik sağdaysa duraklat düğmesi RAKİP yazısının ve ilk baltanın üstünde; dik tutunca üst çentikte ayar düğmesi başlığın son harfini örtüyor.
+- Yenilgi yazısı nedeni söylesin ("ıskaladın, toparlanırken vuruldun: önce geri adım at").
+- Kolay rakip, yerinde durup sürekli vuran oyuncuya uyum sağlasın; aynı zorlukta arka arkaya galibiyette demir azalsın.
+- Uzun sap açıklamasına sayı (menzil +%5) yazılsın, etkisi büyüsün.
+- Sırayla yenilen adlı rakipler ve son patron; sonuçta "sıradaki ürüne x demir"; Seri kipine ustalıksız rekor satırı.
