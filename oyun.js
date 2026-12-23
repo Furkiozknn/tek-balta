@@ -296,6 +296,7 @@ function uiClick(x, y) {
   else if (app.screen === 'oyun') {
     if (app.game.state === 'over' && app.endT > 1.0) { if (Math.abs(y - 560) < 24 && Math.abs(x - 530) < 110) endContinue(); else if (Math.abs(y - 560) < 24 && Math.abs(x - 750) < 110) app.screen = 'menu'; }
     else if (app.paused) { if (Ortak.dok && x > 640) app.screen = 'menu'; if (!Ortak.dok || Math.abs(x - 640) < 200) app.paused = false; }
+    else if (app.mode === 'izle' && !DEV) app.screen = 'menu';
   }
 }
 function endContinue() {

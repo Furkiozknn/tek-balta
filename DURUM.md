@@ -83,7 +83,7 @@ Yayından önce:
 
 ## Yedek
 
-`D:\Claude Code\oyunlar\_yedek\balta-duellosu_*_ilk-surum.zip`
+`..\_yedek\balta-duellosu_*_ilk-surum.zip`
 
 ## Dokunmatik (v0.4.0, 22.12.2026)
 - `dokunmatik.js` dokunuşu klavye olayına çevirir; düğmeler oyun.js sonundaki `duzen` ile seçilir.
@@ -102,3 +102,6 @@ Yayından önce:
 
 ## v0.7.0 (23.12.2026)
 - Rüzgâr ve tahtaya saplanan balta için ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
+
+## v0.7.1 (23.12.2026)
+- İzleme kipinden ekrana dokunarak menüye dönülür.
