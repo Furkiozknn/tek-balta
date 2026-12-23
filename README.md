@@ -74,11 +74,14 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.7.0`: rüzgâr ve tahtaya saplanan balta için ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.7.1`: izleme kipinden ekrana dokunarak menüye dönülür.
 - `v0.8.0`: kısa ara sahneler: uçurumdaki köprü ve Boynuz, son balta öncesi, şafakta geçiş ve uçuruma düşen atkı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+- `v0.9.0`: gerçek kayıt sesler: savurma, isabet, silahların çarpışması, köprüde tahta ve gölde kar adımı, çatlayan buz, ara ara gıcırdayan köprü.
 
 ## Lisans
 
 Kod MIT. Bkz. [LICENSE](LICENSE).
 
 Müzik: "Sketchbook 2024-03-20_01", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
+
+Savurma, isabet ve çarpma sesleri: The Soundrack, [Swords & Blades Sound Pack](https://thesoundrack.itch.io/swords-blades-sound-pack), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), kesilerek kullanıldı. Adımlar: NOX SOUND, [Essentials Series](https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound); buz: ecfike; köprü gıcırtısı: sit_walk, CC0.
 
 Rüzgâr ve tahta sesi: Polar_34, [Ambient Sound Effects](https://polar-34.itch.io/ambient-sfx) ve [Material Sound Effects](https://polar-34.itch.io/material-sound-effects), CC0. Ayrıntı: `ses/KAYNAK.txt`.

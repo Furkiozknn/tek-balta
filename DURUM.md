@@ -113,3 +113,6 @@ Yayından önce:
 
 ## v0.8.0 (23.12.2026)
 - Kısa ara sahneler: uçurumdaki köprü ve Boynuz, son balta öncesi, şafakta geçiş ve uçuruma düşen atkı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+
+## v0.9.0 (23.12.2026)
+- Gerçek kayıt sesler: savurma, isabet, silahların çarpışması, köprüde tahta ve gölde kar adımı, çatlayan buz, ara ara gıcırdayan köprü.

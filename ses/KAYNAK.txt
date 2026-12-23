@@ -1,3 +1,9 @@
-ruzgar.ogg ("wind1" ve "wind2" üst üste, döngü), tahta.ogg ("wood"): Polar_34
-Paketler: https://polar-34.itch.io/ambient-sfx, https://polar-34.itch.io/material-sound-effects
-Lisans: CC0 (kamu malı)
+savur1-3, isabet1-2, carpis1-2 (.ogg): The Soundrack, Swords & Blades Sound Pack, CC BY 4.0; kesildi, ses düzeyi ayarlandı
+  https://thesoundrack.itch.io/swords-blades-sound-pack  (https://creativecommons.org/licenses/by/4.0/)
+adim1-3 (tahta), kar1-3 (kar) (.ogg): NOX SOUND, Essentials Series, CC0
+  https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound
+buz1-3 (.ogg): "Ice Crack 1, 5, 7", ecfike, CC0. https://freesound.org/people/ecfike/
+gicir1-3 (.ogg): "wood creak 1, 3, 4", sit_walk, CC0. https://freesound.org/people/sit_walk/
+  (ikisi de https://nextgenrungames.itch.io/nextgen-cc0-game-audio-bundle içinden)
+ruzgar.ogg ("wind1" ve "wind2" üst üste, döngü), tahta.ogg ("wood"): Polar_34, CC0
+  https://polar-34.itch.io/ambient-sfx, https://polar-34.itch.io/material-sound-effects

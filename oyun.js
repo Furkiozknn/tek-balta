@@ -46,12 +46,18 @@ const Audio = (() => {
       const kay = (ad, f) => fetch('ses/' + ad + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(f).catch(() => { });
       kay('ruzgar', b => { const r = ac.createBufferSource(), g = ac.createGain(); r.buffer = b; r.loop = true; g.gain.value = 1.6; r.connect(g); g.connect(wind); r.start(); s.stop(); });
       kay('tahta', b => { tahta = b; });
+      // savurma, isabet, çarpma, adım, buz ve gıcırtı kayıtları
+      for (const k of ['savur1', 'savur2', 'savur3', 'isabet1', 'isabet2', 'carpis1', 'carpis2', 'adim1', 'adim2', 'adim3', 'kar1', 'kar2', 'kar3', 'buz1', 'buz2', 'buz3', 'gicir1', 'gicir2', 'gicir3']) kay(k, b => { kayit[k] = b; });
       // müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt; dosya açılamazsa oyun yalnız rüzgârla sürer
       mus = ac.createGain(); mus.gain.value = save.muzik ? 0.3 : 0; mus.connect(master);
       fetch('muzik/sis.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { const m = ac.createBufferSource(); m.buffer = b; m.loop = true; m.connect(mus); m.start(); window.__muzik = b.duration; }).catch(() => { });
     } catch (e) { ac = null; }
   }
-  let tahta = null;
+  let tahta = null, gicirT = 0; const kayit = {};
+  function cal(ad, n, v, hiz) {   // ad1..adn kayıtlarından biri; yoksa false, üretilen ses çalar
+    const b = ac && kayit[ad + (1 + (Math.random() * n | 0))]; if (!b) return false;
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = hiz * (0.93 + Math.random() * 0.14); g.gain.value = v; s.connect(g); g.connect(master); s.start(); return true;
+  }
   function vur(v, hiz) { if (!ac || !tahta) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = tahta; s.playbackRate.value = hiz * (0.92 + Math.random() * 0.16); g.gain.value = v; s.connect(g); g.connect(master); s.start(); }
   function apply() { if (master) master.gain.value = save.ses ? 0.5 : 0; if (mus) mus.gain.value = save.muzik ? 0.3 : 0; }
   function noise(dur, f, q, vol, type) { if (!ac) return; const s = ac.createBufferSource(); s.buffer = nb; const fl = ac.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02); }
@@ -59,25 +65,26 @@ const Audio = (() => {
   return {
     init, apply,
     windup(fast) { tone(fast ? 500 : 220, fast ? 1400 : 700, fast ? 0.15 : 0.26, 0.06, 'sawtooth'); noise(fast ? 0.15 : 0.25, 1800, 2, 0.06); },
-    strike() { noise(0.14, 2600, 0.8, 0.22, 'highpass'); },
+    strike() { noise(0.14, 2600, 0.8, cal('savur', 3, 0.6, 1.05) ? 0.07 : 0.22, 'highpass'); },
     whiff() { noise(0.2, 700, 0.7, 0.1); tone(160, 90, 0.12, 0.08, 'triangle'); },
-    kill() { tone(90, 30, 0.5, 0.5, 'sine'); noise(0.35, 500, 0.6, 0.4, 'lowpass'); tone(1200, 300, 0.2, 0.08, 'square'); },
-    back() { noise(0.12, 400, 1, 0.12, 'lowpass'); },
-    dash() { noise(0.1, 900, 1, 0.12); },
-    step() { tone(70, 50, 0.05, 0.08, 'triangle'); vur(0.12, 0.7); },
+    kill() { tone(90, 30, 0.5, 0.5, 'sine'); noise(0.35, 500, 0.6, cal('isabet', 2, 0.8, 0.9) ? 0.25 : 0.4, 'lowpass'); tone(1200, 300, 0.2, 0.08, 'square'); },
+    back(buz) { noise(0.12, 400, 1, cal(buz ? 'kar' : 'adim', 3, 0.5, 1) ? 0.05 : 0.12, 'lowpass'); },
+    dash(buz) { noise(0.1, 900, 1, cal(buz ? 'kar' : 'adim', 3, 0.6, 1.1) ? 0.05 : 0.12); },
+    step(buz) { tone(70, 50, 0.05, 0.08, 'triangle'); if (!cal(buz ? 'kar' : 'adim', 3, 0.45, 0.9)) vur(0.12, 0.7); },
+    gicir() { if (!ac || ac.currentTime < gicirT) return; if (gicirT) cal('gicir', 3, 0.16, 0.85); gicirT = ac.currentTime + 6 + Math.random() * 9; },   // köprü ara ara gıcırdar
     window() { tone(900, 1300, 0.08, 0.06, 'triangle'); },
     fall() { tone(600, 60, 0.9, 0.2, 'triangle'); noise(0.6, 300, 0.5, 0.15, 'lowpass'); },
     su() { noise(0.5, 700, 0.5, 0.35, 'lowpass'); noise(0.25, 2200, 0.8, 0.12); tone(300, 70, 0.35, 0.12, 'sine'); },
-    catir() { for (let i = 0; i < 4; i++) tone(1500 - i * 260, 300, 0.07, 0.1, 'square', i * 0.07); noise(0.4, 1400, 1.5, 0.18); },
+    catir() { if (cal('buz', 3, 1, 0.8)) { noise(0.4, 1400, 1.5, 0.08); tone(120, 40, 0.3, 0.2, 'sine'); return; } for (let i = 0; i < 4; i++) tone(1500 - i * 260, 300, 0.07, 0.1, 'square', i * 0.07); noise(0.4, 1400, 1.5, 0.18); },
     double() { tone(80, 30, 0.7, 0.45); noise(0.5, 300, 0.6, 0.4, 'lowpass'); },
     gong(hi) { tone(hi ? 330 : 220, hi ? 320 : 215, 1.2, 0.18, 'sine'); tone(hi ? 660 : 440, hi ? 650 : 430, 0.8, 0.06, 'sine'); },
     drum() { tone(70, 45, 0.18, 0.25, 'sine'); },
     ui() { tone(600, 800, 0.05, 0.07, 'square'); },
     win() { [220, 277, 330, 440].forEach((f, i) => tone(f, f, 0.5, 0.14, 'triangle', i * 0.15)); },
     aim() { tone(180, 420, 0.4, 0.07, 'sawtooth'); },
-    throw() { for (let i = 0; i < 4; i++) tone(520 - i * 40, 260, 0.09, 0.07, 'triangle', i * 0.1); noise(0.3, 1500, 1, 0.14); },
+    throw() { cal('savur', 3, 0.4, 0.8); for (let i = 0; i < 4; i++) tone(520 - i * 40, 260, 0.09, 0.07, 'triangle', i * 0.1); noise(0.3, 1500, 1, 0.14); },
     catch() { vur(0.5, 1.1); tone(240, 160, 0.08, 0.14, 'square'); noise(0.06, 900, 1, 0.12); },
-    clash() { tone(1800, 1200, 0.35, 0.12, 'square'); tone(2600, 2100, 0.25, 0.07, 'sine'); },
+    clash() { if (cal('carpis', 2, 0.6, 1)) { tone(2600, 2100, 0.25, 0.04, 'sine'); return; } tone(1800, 1200, 0.35, 0.12, 'square'); tone(2600, 2100, 0.25, 0.07, 'sine'); },
     empty() { tone(140, 100, 0.08, 0.1, 'square'); },
     windGain(v) { if (wind) wind.gain.value = v; },
   };
@@ -334,8 +341,8 @@ function handleEvents() {
       case 'windup': Audio.windup(e.fast); if (e.fast) banner('KARŞI ATAK', PAL.kan, 0.5); break;
       case 'strike': Audio.strike(); app.ghosts.push({ side: e.side, t: 0 }); break;
       case 'whiff': Audio.whiff(); break;
-      case 'back': Audio.back(); dust(f.x, 4, -f.dir); break;
-      case 'dash': Audio.dash(); dust(f.x, 4, f.dir); break;
+      case 'back': Audio.back(golde(g)); dust(f.x, 4, -f.dir); break;
+      case 'dash': Audio.dash(golde(g)); dust(f.x, 4, f.dir); break;
       case 'window': Audio.window(); break;
       case 'aim': Audio.aim(); break;
       case 'throw': Audio.throw(); break;
@@ -399,7 +406,7 @@ function update(dt) {
   pressed.clear();
   g.step(sdt, inputs);
   handleEvents();
-  Audio.windGain(0.05 + (g.rt > g.arena.fogAt ? 0.08 : 0));
+  Audio.windGain(0.05 + (g.rt > g.arena.fogAt ? 0.08 : 0)); if (!golde(g)) Audio.gicir();
 }
 
 // ------------------------------------------------------------------ çizim: dövüşçü (düşük çözünürlük, el yapımı pikseller)
@@ -735,7 +742,7 @@ function sahneCiz(x, y, gen, yuk, o) {
   ctx.drawImage(uzun, sx, sy, sw, sh, app.shake > 0 ? Math.round((Math.random() - 0.5) * app.shake) * s : 0, 0, cv.width, cv.height);
   if (app.flash > 0) { ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'source-over'; }
 }
-const adimSesi = (t, dt, h) => { if (Math.floor(t * h) !== Math.floor((t - dt) * h)) Audio.step(); };
+const adimSesi = (t, dt, h) => { if (Math.floor(t * h) !== Math.floor((t - dt) * h)) Audio.step(golde(app.game)); };
 // tahtaya ya da buza saplanmış balta; dus 0..1 havadan iniş
 function sapli(x, taraf, dus) {
   const y = GROUND - (1 - dus) * 70, c = taraf ? PAL.kan : PAL.kemik, d = taraf ? -1 : 1;
@@ -844,7 +851,7 @@ window.Dokunmatik({
   },
 });
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Polar_34 · Ambient + Material Sound Effects · polar-34.itch.io · CC0'], menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused), ust: () => app.screen === 'oyun' ? cv.getBoundingClientRect().height * 0.18 : 0,
+Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'The Soundrack · Swords & Blades Sound Pack · thesoundrack.itch.io · CC BY 4.0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'ecfike · Ice Crack, sit_walk · wood creak · freesound.org · CC0', 'Polar_34 · Ambient + Material Sound Effects · polar-34.itch.io · CC0'], menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused), ust: () => app.screen === 'oyun' ? cv.getBoundingClientRect().height * 0.18 : 0,
   paylas: () => app.screen !== 'oyun' || !app.game || app.game.state !== 'over' || app.mode === 'izle' ? '' : app.mode === 'seri' && app.game.f[0].score > app.game.f[1].score ? `Tek Balta'da üst üste ${app.streak + 1} rakip yendim. Serimi kırabilir misin?` : `Tek Balta'da düelloyu ${app.game.f[0].score} – ${app.game.f[1].score} bitirdim. Karşıma çıkar mısın?` });
 requestAnimationFrame(frame);
 })();
