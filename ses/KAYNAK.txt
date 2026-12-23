@@ -1,0 +1,3 @@
+ruzgar.ogg ("wind1" ve "wind2" üst üste, döngü), tahta.ogg ("wood"): Polar_34
+Paketler: https://polar-34.itch.io/ambient-sfx, https://polar-34.itch.io/material-sound-effects
+Lisans: CC0 (kamu malı)

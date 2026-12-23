@@ -37,11 +37,17 @@ const Audio = (() => {
       const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
       wind = ac.createGain(); wind.gain.value = 0.05;
       s.connect(f); f.connect(wind); wind.connect(master); s.start();
+      // köprü rüzgârı ve tahta sesi: Polar_34 (CC0), bkz. ses/KAYNAK.txt; açılamazsa üretilen rüzgâr sürer
+      const kay = (ad, f) => fetch('ses/' + ad + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(f).catch(() => { });
+      kay('ruzgar', b => { const r = ac.createBufferSource(), g = ac.createGain(); r.buffer = b; r.loop = true; g.gain.value = 1.6; r.connect(g); g.connect(wind); r.start(); s.stop(); });
+      kay('tahta', b => { tahta = b; });
       // müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt; dosya açılamazsa oyun yalnız rüzgârla sürer
       mus = ac.createGain(); mus.gain.value = save.muzik ? 0.3 : 0; mus.connect(master);
       fetch('muzik/sis.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { const m = ac.createBufferSource(); m.buffer = b; m.loop = true; m.connect(mus); m.start(); window.__muzik = b.duration; }).catch(() => { });
     } catch (e) { ac = null; }
   }
+  let tahta = null;
+  function vur(v, hiz) { if (!ac || !tahta) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = tahta; s.playbackRate.value = hiz * (0.92 + Math.random() * 0.16); g.gain.value = v; s.connect(g); g.connect(master); s.start(); }
   function apply() { if (master) master.gain.value = save.ses ? 0.5 : 0; if (mus) mus.gain.value = save.muzik ? 0.3 : 0; }
   function noise(dur, f, q, vol, type) { if (!ac) return; const s = ac.createBufferSource(); s.buffer = nb; const fl = ac.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02); }
   function tone(f0, f1, dur, vol, type, delay) { if (!ac) return; const o = ac.createOscillator(); o.type = type || 'sine'; const g = ac.createGain(); const t = ac.currentTime + (delay || 0); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); }
@@ -53,7 +59,7 @@ const Audio = (() => {
     kill() { tone(90, 30, 0.5, 0.5, 'sine'); noise(0.35, 500, 0.6, 0.4, 'lowpass'); tone(1200, 300, 0.2, 0.08, 'square'); },
     back() { noise(0.12, 400, 1, 0.12, 'lowpass'); },
     dash() { noise(0.1, 900, 1, 0.12); },
-    step() { tone(70, 50, 0.05, 0.08, 'triangle'); },
+    step() { tone(70, 50, 0.05, 0.08, 'triangle'); vur(0.12, 0.7); },
     window() { tone(900, 1300, 0.08, 0.06, 'triangle'); },
     fall() { tone(600, 60, 0.9, 0.2, 'triangle'); noise(0.6, 300, 0.5, 0.15, 'lowpass'); },
     su() { noise(0.5, 700, 0.5, 0.35, 'lowpass'); noise(0.25, 2200, 0.8, 0.12); tone(300, 70, 0.35, 0.12, 'sine'); },
@@ -65,7 +71,7 @@ const Audio = (() => {
     win() { [220, 277, 330, 440].forEach((f, i) => tone(f, f, 0.5, 0.14, 'triangle', i * 0.15)); },
     aim() { tone(180, 420, 0.4, 0.07, 'sawtooth'); },
     throw() { for (let i = 0; i < 4; i++) tone(520 - i * 40, 260, 0.09, 0.07, 'triangle', i * 0.1); noise(0.3, 1500, 1, 0.14); },
-    catch() { tone(240, 160, 0.08, 0.14, 'square'); noise(0.06, 900, 1, 0.12); },
+    catch() { vur(0.5, 1.1); tone(240, 160, 0.08, 0.14, 'square'); noise(0.06, 900, 1, 0.12); },
     clash() { tone(1800, 1200, 0.35, 0.12, 'square'); tone(2600, 2100, 0.25, 0.07, 'sine'); },
     empty() { tone(140, 100, 0.08, 0.1, 'square'); },
     windGain(v) { if (wind) wind.gain.value = v; },
@@ -681,7 +687,7 @@ window.Dokunmatik({
   },
 });
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused), ust: () => app.screen === 'oyun' ? cv.getBoundingClientRect().height * 0.18 : 0,
+Ortak.kur({ adres: 'https://furkiozknn.github.io/tek-balta/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Polar_34 · Ambient + Material Sound Effects · polar-34.itch.io · CC0'], menude: () => app.screen === 'menu' || (app.screen === 'oyun' && app.paused), ust: () => app.screen === 'oyun' ? cv.getBoundingClientRect().height * 0.18 : 0,
   paylas: () => app.screen !== 'oyun' || !app.game || app.game.state !== 'over' || app.mode === 'izle' ? '' : app.mode === 'seri' && app.game.f[0].score > app.game.f[1].score ? `Tek Balta'da üst üste ${app.streak + 1} rakip yendim. Serimi kırabilir misin?` : `Tek Balta'da düelloyu ${app.game.f[0].score} – ${app.game.f[1].score} bitirdim. Karşıma çıkar mısın?` });
 requestAnimationFrame(frame);
 })();

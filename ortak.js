@@ -75,7 +75,7 @@
   const O = window.Ortak = {
     T, eksik, get dok() { return dok; }, get en() { return en; }, degisti: null,
     ses(ac) { const g = ac.createGain(); g.connect(ac.destination); cikislar.push(g); uygula(); return g; },   // AudioContext çıkışı yerine buna bağlanılır
-    kur({ menude, paylas, adres, kose, pay, ust }) {   // ust: duraklatınca köşedeki göstergenin altına inmek için piksel
+    kur({ menude, paylas, adres, kose, pay, ust, kaynak }) {   // ust: duraklatınca köşedeki göstergenin altına inmek için piksel
       const stil = document.createElement('style');
       stil.textContent = `
 .ortak{position:fixed;z-index:40;display:none;gap:5px;align-items:center;font:600 13px system-ui,sans-serif;color:#fff}
@@ -86,7 +86,19 @@
       const yap = yer => { const d = document.createElement('div'); d.className = 'ortak'; d.dataset.dilsiz = ''; Object.assign(d.style, yer); if (self !== top && yer.right && yer.bottom) d.style.right = '56px'; /* itch.io tam ekran düğmesi */ for (const o of ['pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(o, e => e.stopPropagation()); document.body.appendChild(d); return d; };
       const dg = (k, f) => { const b = document.createElement('button'); b.tabIndex = -1; b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', f); k.appendChild(b); return b; };
       const kutu = yap(kose || { right: '8px', top: '8px' });
-      if (surum) { const v = document.createElement('span'); v.textContent = 'v' + surum; v.style.cssText = 'min-width:0;opacity:.75;font-weight:500;font-size:12px'; kutu.appendChild(v); }
+      let kay = null;   // sürüm yazısı: dokununca hazır varlıkların kaynakları açılır
+      if (surum) {
+        const v = kaynak ? kay = dg(kutu, () => {
+          const p = document.createElement('div'), k = document.createElement('div'); p.dataset.dilsiz = '';
+          p.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);cursor:pointer';
+          k.style.cssText = 'background:#161924;color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:10px;padding:16px 22px;max-width:86vw;font:500 15px/1.6 system-ui,sans-serif;white-space:pre-line';
+          k.textContent = (en ? 'Credits' : 'Kaynaklar') + '\n\n' + kaynak.join('\n'); p.appendChild(k); document.body.appendChild(p);
+          const kapat = e => { e.stopImmediatePropagation(); e.preventDefault(); if (e.type === 'click' || e.type === 'keydown') { p.remove(); removeEventListener('keydown', kapat, true); } };
+          for (const o of ['pointerdown', 'mousedown', 'touchstart', 'click']) p.addEventListener(o, kapat, o === 'touchstart' ? { passive: true } : undefined);
+          addEventListener('keydown', kapat, true);
+        }) : kutu.appendChild(document.createElement('span'));
+        v.textContent = 'v' + surum; v.style.cssText = 'min-width:0;opacity:.75;font-weight:500;font-size:12px' + (kaynak ? ';background:none;border-color:transparent;text-shadow:0 0 4px #000,0 0 4px #000' : '');
+      }
       const dil = dg(kutu, () => { en = !en; bellek.clear(); sakla('dil', en ? 'en' : 'tr'); yaz(); gez(document.body); if (O.degisti) O.degisti(); });
       dg(kutu, () => sesSec(-0.1)).textContent = '-';
       const sy = document.createElement('span'); kutu.appendChild(sy);
@@ -98,7 +110,7 @@
         try { await navigator.clipboard.writeText(s); } catch (e) { const a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
       });
       function sesSec(d) { ses = Math.min(1, Math.max(0, Math.round((ses + d) * 10) / 10)); sakla('ses', String(ses)); uygula(); yaz(); }
-      function yaz() { dil.textContent = en ? 'Türkçe' : 'English'; sy.textContent = (en ? 'Volume ' : 'Ses ') + Math.round(ses * 10); document.documentElement.lang = en ? 'en' : 'tr'; }
+      function yaz() { if (kay) kay.textContent = 'v' + surum + (en ? ' · credits' : ' · kaynaklar'); dil.textContent = en ? 'Türkçe' : 'English'; sy.textContent = (en ? 'Volume ' : 'Ses ') + Math.round(ses * 10); document.documentElement.lang = en ? 'en' : 'tr'; }
       yaz(); gez(document.body); gozcu.observe(document.body, { subtree: true, childList: true, characterData: true });
       const parmak = d => { if (d === dok) return; dok = d; document.body.classList.toggle('dok', d); bellek.clear(); gez(document.body); };
       addEventListener('touchstart', () => parmak(true), { capture: true, passive: true });
