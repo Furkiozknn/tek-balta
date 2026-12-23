@@ -95,6 +95,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Ekran tuşları Android tablette dene
 - `v0.12.1`: dokunmatik düğmelerde uzun yazılar iki satıra bölünür, kenara taşmaz.
 - `v0.12.2`: telefon yandan dike dönünce ekran küçük kalmaz; oyun uzun süre arkada bekleyip dönünce gökyüzü ve sahne silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
 - `v0.13.0`: ana menüde en üstte tek büyük Oyna düğmesi var, menüde sağ ve sol ok da çalışır. Yeni oyuncu Kolay rakiple başlar, yenilen de en az 5 demir alır, Uzun sapın ilk kademesi baştan açık. Markette ürün alınca düğme yerinden oynamaz.
+- `v0.13.1`: duraklatınca ipucu yazısı kutunun arkasında görünmez; dar telefonda markette kademe açıklaması kesilmez, başlık ayar düğmesine değmez.
 
 ## Lisans
 

@@ -787,7 +787,7 @@ function hudTam(g) {
   sira(0, l, 'left', PAL.kemik); sira(1, r, 'right', PAL.kan);
   const ust = app.mode === 'seri' ? `SERİ ${app.streak} · rakip ${['kolay', 'normal', 'zor'][app.skill]}` : app.mode === 'izle' ? '' : ['KOLAY', 'NORMAL', 'ZOR'][app.skill];
   if (ust) yaz(ust, r, u + 86, 12, PAL.kemikSoluk, EW - 100, 'right');
-  const alt = s => { if (dik) paragraf(s, o, m + 36, 15, PAL.kemik, EW - 40); else { const en = Math.max(200, EW - 400 / UB - pay.l - pay.s), n = satirlar(s, 14, en).length; paragraf(s, (pay.l + 160 / UB + EW - pay.s - 200 / UB) / 2, EH - pay.a - 16 - (n - 1) * 19, 14, PAL.kemik, en); } };
+  const alt = s => { if (app.paused) return; if (dik) paragraf(s, o, m + 36, 15, PAL.kemik, EW - 40); else { const en = Math.max(200, EW - 400 / UB - pay.l - pay.s), n = satirlar(s, 14, en).length; paragraf(s, (pay.l + 160 / UB + EW - pay.s - 200 / UB) / 2, EH - pay.a - 16 - (n - 1) * 19, 14, PAL.kemik, en); } };
   if (app.mode === 'izle') yaz('İZLE · herhangi bir tuş: menü', o, EH - pay.a - 24, 14, PAL.kemikSoluk, EW - 40);
   else if (g.round === 1 && g.rt < 9 && g.phase === 'duel') alt('A/D ya da ←/→ yürü · W/↑ ileri adım · S/↓ geri adım · F/Boşluk vur · Q fırlat');
   if (app.reason && g.phase === 'end' && g.state !== 'over') alt(app.reason);
@@ -797,7 +797,7 @@ function hudTam(g) {
 function menuTam() {
   ctx.fillStyle = 'rgba(13,20,36,.5)'; ctx.fillRect(0, 0, EW, EH);
   const dik = EH > EW, w = Math.min(EW - pay.l - pay.s - 28, dik ? 560 : 940), x0 = (pay.l + EW - pay.s - w) / 2, o = x0 + w / 2, ara = 8, sat = dik ? 7 : 4, alt = EH - pay.a - 40;
-  const kisa = EH < 700, by = dik ? Math.min(64, w / 5.4) : kisa ? Math.min(46, EH * .125) : 72, u = pay.u + (dik ? (kisa ? 42 : 72) : kisa ? 10 : 60);
+  const kisa = EH < 700, by = dik ? Math.min(64, w / 5.4) : kisa ? Math.min(46, EH * .125) : 72, u = pay.u + (dik ? (kisa ? 52 : 72) : kisa ? 10 : 60);
   yaz('TEK BALTA', o, u + by * .55, by, PAL.kemik, w); ctx.fillStyle = PAL.kan; ctx.fillRect(o - by * 1.8, u + by * 1.12, by * 3.6, 3);
   const yu = u + by * 1.12 + 20, pr = paragraf('Bir vuruş. Savuşturma yok. Yalnız mesafe ve zamanlama.', o, yu, 14, PAL.kemikSoluk, w - 10), ust = yu + pr + 4;
   const h = Math.min(dik ? 58 : 66, (alt - ust - ara * (sat - 1)) / (sat + .45)), ho = h * 1.45, top = h * (sat - 1) + ho + ara * (sat - 1); let y = ust + Math.max(0, (alt - ust - top) * (dik ? .7 : .4));
