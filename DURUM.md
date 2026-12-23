@@ -139,8 +139,11 @@ Yayından önce:
 - Dokunmatik düğmelerde uzun yazılar iki satıra bölünür, kenara taşmaz.
 
 ## Android paketi (23.12.2026)
-- Paket adı `io.github.furkiozknn.tekbalta`, v0.12.1, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`, `__kutular()`.
-- Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.0 ile 37/37, v0.12.1 ile geri tuşu, dönme ve yazı boyu bölümleri 16/16; imzalı paket aynı tablette kuruldu, hatasız açıldı. 20 dakikada 60 kare, 25 derece, bellek 106 MB, dışarı giden istek yok (v0.12.0).
+- Paket adı `io.github.furkiozknn.tekbalta`, v0.12.2, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`, `__kutular()`.
+- Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.0 ile 37/37, v0.12.1 ile geri tuşu, dönme ve yazı boyu bölümleri 16/16, v0.12.2 ile dönme ve yazı boyu 4/4; imzalı paket aynı tablette kuruldu, hatasız açıldı. 20 dakikada 60 kare, 25 derece, bellek 106 MB, dışarı giden istek yok (v0.12.0).
 - Boyut: APK 2,0 MB, AAB 2,5 MB, kurulu 2,0 MB. Web paketi 2,2 MB'den 1,1 MB'ye indi (`muzik` yeniden sıkıştırıldı).
 - Hedef yaş 13: tek vuruşta ölümlü düello olduğu için çocuk kümesine alınmadı. İki oyunculu klavye modu dokunmatikte gizli.
 - Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
+
+## v0.12.2 (23.12.2026)
+- Telefon yandan dike dönünce ekran küçük kalmaz; oyun uzun süre arkada bekleyip dönünce gökyüzü ve sahne silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.

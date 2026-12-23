@@ -144,6 +144,8 @@ const bgCiz = gol => {
   return bg;
 };
 const bgs = [0, 1].map(bgCiz);
+// ekran kartı bağlantısı kopunca (telefonda oyun arkada beklerken olabilir) önceden çizilmiş katmanlar silinir: yeniden çiz
+cv.addEventListener('contextrestored', () => setTimeout(() => { [0, 1].forEach(i => { bgs[i] = bgCiz(i); }); for (const k in katman) delete katman[k]; fogKey = ''; }));
 // köprü: tahtalar ve iki uçta direk
 function kopruCiz(b) {
   b.fillStyle = PAL.kemikSoluk; b.fillRect(px(0) - 2, GROUND, px(B.STAGE) - px(0) + 4, 2);
