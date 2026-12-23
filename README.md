@@ -92,6 +92,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Ekran tuşları Android tablette dene
 - `v0.10.0`: oyun içi market: demir ve rünle silah ustalığı, düello çantası, atkılar, başlıklar ve gece renkleri; seviye, stok ve başarı kilitleriyle. İki kişilik düelloda donanım kapalı.
 - `v0.11.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Seri tacı ve Kan ayı artık parayla değil, galibiyetle açılır.
 - `v0.12.0`: telefon ve tablet için yeni düzen: oyun bütün ekranı kaplar, dik de yan da oynanır; Vur, Fırlat, Geri adım ve İleri adım düğmeleri büyüdü, devam edince üçten geri sayar. Müzik dosyası küçüldü, Nasıl oynanır sayfası eklendi, İngilizcede kalan yazılar çevrildi.
+- `v0.12.1`: dokunmatik düğmelerde uzun yazılar iki satıra bölünür, kenara taşmaz.
 
 ## Lisans
 
