@@ -217,5 +217,17 @@ test('golde_bot_kendi_kendine_suya_dusmez', () => {
   ok(d <= t * 0.05, d + '/' + t);
 });
 
+test('market_donanimi_kopyada_kalir_ve_birer_kez_kurtarir', () => {
+  const ek = [{ menzil: 12, denge: 0.21, ayak: 0.12, nazar: 1, halat: 1, civi: 1 }, null], g = new B.Game({ seed: 4, ctrl: ['el', 'el'], ek });
+  ok(g.f[0].w.reach === C.reach + 12 && B.WEAPONS[0].reach === C.reach && g.f[1].w === B.WEAPONS[0], 'ortak silah tablosu degisti');
+  place(g, C.reach - 30); run(g, 0.6, (g, i) => [N0, i === 0 ? { hit: true } : N0]); ok(g.f[0].st !== 'olu' && g.f[0].nazar === 0 && g.f[1].score === 0, 'nazarlik tutmadi');
+  g.f[0].x = -5; run(g, 0.02, () => [N0, N0]); ok(g.f[0].x > 0 && g.f[0].halat === 0 && g.phase === 'duel', 'halat tutmadi');
+  g.f[0].x = -5; run(g, 0.02, () => [N0, N0]); ok(g.f[0].st === 'dus' && g.f[1].score === 1, 'halat iki kez tuttu');
+});
+test('market_donanimi_bot_dengesini_bozmaz', () => {
+  const say = ek => { let k = 0, n = 0; for (let s = 1; s <= 60; s++) { const g = new B.Game({ seed: s, ctrl: ['bot', 'bot'], skill: [2, 2], ek }); let i = 0; while (g.state === 'play' && i++ < 60 * 600) g.step(1 / 60); n++; if (g.winner === 0) k++; } return k / n; };
+  const a = say(null), b = say([{ menzil: 12, denge: 0.21, ayak: 0.12 }, null]); console.log('  donanimsiz ' + a.toFixed(2) + ', tam donanim ' + b.toFixed(2)); ok(b >= a - 0.08 && b < 0.97, a + ' / ' + b);
+});
+
 console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);
 process.exit(failed ? 1 : 0);

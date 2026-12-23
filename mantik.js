@@ -67,6 +67,8 @@
       this.weapons = opts.weapons || [0, 0];
       this.arena = ARENAS[opts.arena] || ARENAS[0];
       this.f = [fighter(0, this.weapons[0]), fighter(1, this.weapons[1])];
+      // market donanımı (yalnız bota karşı): silah kopyalanır, ortak tablo değişmez
+      (opts.ek || []).forEach((e, i) => { if (!e) return; const f = this.f[i], w = f.w; f.w = Object.assign({}, w, { reach: w.reach + (e.menzil || 0), recover: w.recover * (1 - (e.denge || 0)), walk: w.walk * (1 + (e.ayak || 0)) }); f.nazar = e.nazar | 0; f.halat = e.halat | 0; f.civi = !!e.civi; });
       this.events = [];
       this.round = 0; this.state = 'play'; this.winner = -1;
       this.bots = this.f.map((f, i) => this.ctrl[i] === 'bot' ? new Bot(this, i, this.skill[i]) : null);
@@ -175,13 +177,13 @@
       f.st = m ? 'yuru' : 'hazir';
       const hedef = m * (m > 0 ? C.walkF : C.walkB) * f.w.walk;
       if (!this.arena.buz) f.x += fwd * hedef * dt;
-      else if (m) { const d = this.arena.akis * dt; f.v += Math.max(-d, Math.min(d, hedef - f.v)); }
+      else if (m) { const d = this.arena.akis * (f.civi ? 1.6 : 1) * dt; f.v += Math.max(-d, Math.min(d, hedef - f.v)); }
     }
     // buzda kayma: f.v rakibe doğru hız; adım sırasında durur, ayak basmazken yavaşça söner
     slide(f, dt, frozen) {
       if (f.st === 'adim' || f.st === 'geri') { f.v = 0; return; }
       f.x += f.dir * f.v * dt;
-      if (f.st !== 'yuru' || frozen) { const d = this.arena.surt * (f.st === 'hazir' || f.st === 'yuru' ? 1 : 2) * dt; f.v = Math.abs(f.v) <= d ? 0 : f.v - Math.sign(f.v) * d; }
+      if (f.st !== 'yuru' || frozen) { const d = this.arena.surt * (f.st === 'hazir' || f.st === 'yuru' ? 1 : 2) * (f.civi ? 2.4 : 1) * dt; f.v = Math.abs(f.v) <= d ? 0 : f.v - Math.sign(f.v) * d; }
     }
     toIdle(f) { f.st = 'hazir'; f.t = 0; f.cd = C.stepCd; }
 
@@ -200,7 +202,9 @@
       }
       for (let i = 0; i < 2; i++) if (hits[i]) {
         const a = this.f[i], b = this.f[1 - i];
-        a.hitDone = true; a.stats.kills++;
+        a.hitDone = true;
+        if (b.nazar > 0) { this.nazarKir(b); return; }
+        a.stats.kills++;
         const was = b.st;
         b.st = 'olu'; b.t = 0;
         this.emit('kill', { side: i, victim: 1 - i, counter: a.fast, victimState: was, x: b.x });
@@ -209,6 +213,7 @@
         return;
       }
     }
+    nazarKir(b) { b.nazar--; b.st = 'geri'; b.t = 0; b.v = 0; this.emit('nazar', { side: b.side, x: b.x }); }   // ölüm vuruşu boşa gider, vurulan geri sıçrar
     // uçan silahlar: giderken gövdeye değerse öldürür; ileri adım atan altından geçer; iki silah havada çarpışırsa ikisi de döner
     tickAxes(dt) {
       const [p, q] = this.f;
@@ -229,6 +234,7 @@
       if (hit[0] && hit[1]) { for (const f of this.f) { f.st = 'olu'; f.t = 0; } this.emit('double', {}); this.endRound(-1); return; }
       for (let i = 0; i < 2; i++) if (hit[i]) {
         const a = this.f[i], b = this.f[1 - i], was = b.st;
+        if (b.nazar > 0) { a.axe.back = true; this.nazarKir(b); return; }
         a.axe.back = true; a.stats.kills++; a.stats.throwKills++; b.st = 'olu'; b.t = 0;
         this.emit('kill', { side: i, victim: 1 - i, counter: false, thrown: true, victimState: was, x: b.x });
         a.score++; this.endRound(i); return;
@@ -238,6 +244,7 @@
       for (const f of this.f) {
         if (f.st === 'olu' || f.st === 'dus') continue;
         if (this.guard[f.side]) { f.x = Math.max(this.edgeL, Math.min(this.edgeR, f.x)); continue; }
+        if (f.halat > 0 && (f.x < this.edgeL || f.x > this.edgeR)) { f.halat--; f.x = f.x < this.edgeL ? this.edgeL + 26 : this.edgeR - 26; f.v = 0; this.emit('halat', { side: f.side }); continue; }
         if (f.x < this.edgeL || f.x > this.edgeR) {
           f.st = 'dus'; f.t = 0; f.vx = f.x < this.edgeL ? -60 : 60; f.stats.falls++;
           const o = this.f[1 - f.side]; o.score++;

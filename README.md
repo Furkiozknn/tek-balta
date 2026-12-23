@@ -28,6 +28,17 @@ Solo against bots or two players on one keyboard. HTML5 Canvas, no dependencies.
 - **Seri:** her iki galibiyette rakip güçlenir; en iyi seri kaydedilir
 - **İzle:** bot bota karşı
 
+## Market
+
+Menüdeki Market satırından, B tuşundan ya da düello sonundan açılır. Gerçek parayla satış yoktur.
+
+- **Demir**: aldığın her can 3 demir, karşı atak ve fırlatmayla alınan can 2 fazlasını verir. Bota karşı galibiyet 8, 14 ya da 22 demir ekler.
+- **Rün**: Normal ve Zor galibiyetten, 5-0 biten düellodan ve serideki her üçüncü galibiyetten gelir.
+- **Savaşçı ünü**: kazanılan toplam demirle yükselir; ürünlerin çoğu belli bir ünde açılır.
+- Silah ustalığı (Uzun sap, Denge taşı, Çevik ayak; üçer kademe), düello çantası (Can halatı, Buz çivisi, Nazarlık; düello başına birer tane, stok sınırlı), atkılar, başlıklar ve gece renkleri.
+- Seri tacı üst üste 5 galibiyet, Kan ayı Zor rakibi yenmiş olmayı ister.
+- Ustalık ve çanta yalnız bota karşı çalışır; iki kişilik düelloda herkes eşittir.
+
 ## Kontroller
 
 | Eylem | 1. oyuncu | 2. oyuncu |
@@ -75,6 +86,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.7.1`: izleme kipinden ekrana dokunarak menüye dönülür.
 - `v0.8.0`: kısa ara sahneler: uçurumdaki köprü ve Boynuz, son balta öncesi, şafakta geçiş ve uçuruma düşen atkı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.9.0`: gerçek kayıt sesler: savurma, isabet, silahların çarpışması, köprüde tahta ve gölde kar adımı, çatlayan buz, ara ara gıcırdayan köprü.
+- `v0.10.0`: oyun içi market: demir ve rünle silah ustalığı, düello çantası, atkılar, başlıklar ve gece renkleri; seviye, stok ve başarı kilitleriyle. İki kişilik düelloda donanım kapalı.
 
 ## Lisans
 
