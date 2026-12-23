@@ -41,6 +41,8 @@ window.CEVIRI = [
   ["Rastgele", "Random"],
   ["her maç başka silah (Kolay rakip hep balta)", "a new weapon each match (Easy rivals always use the axe)"],
   ["dalgın rakip · kenardan düşmezsin", "absent-minded rival · you can't fall off the edge"],
+  ["dikkatli rakip", "a careful rival"],
+  ["okuyan rakip · yem olmaz", "a rival who reads you · won't take the bait"],
   ["Balta", "Axe"],
   ["Mızrak", "Spear"],
   ["Kılıç", "Sword"],
@@ -121,6 +123,9 @@ window.CEVIRI = [
   ["Mesafe", "Distance"],
   ["Menzilin derininden vuruş kaçırılmaz; sınırdan vuruşa geri adım yetişir.", "Deep strikes always land; a back step escapes edge-of-reach strikes."],
   ["Geri adım", "Back step"],
+  ["İleri adım", "Step in"],
+  ["Kontroller", "Controls"],
+  ["Soldaki çubukla yürü. Sağda Vur, Fırlat, Geri adım ve İleri adım düğmeleri var.", "Walk with the stick on the left. Strike, Throw, Back step and Step in are on the right."],
   ["Ağır başlar: son anda değil, önceden at. Ayaktaki kırmızı çizgi = pencere.", "It starts slowly: go early, not late. The red line at your feet = the window."],
   ["Karşı atak", "Counter"],
   ["Pencerede vurursan balta hızlı kalkar ve öne atılırsın.", "Strike in the window and the axe rises fast as you lunge."],
@@ -189,15 +194,9 @@ window.CEVIRI = [
 ];
 // Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
 window.DOKUNMA = [
-  ["aynı klavyede 1'e 1", "klavye ister", "needs a keyboard"],
+  ["silah ustalığı, düello çantası, atkı ve palet · kısayol B", "silah ustalığı, düello çantası, atkı ve palet", "weapon mastery, duel kit, scarves and night colours"],
+  ["Rakip / 2P silahı: {}", "Rakip silahı: {}", "Rival weapon: {}"],
   ["İZLE · herhangi bir tuş: menü", "İZLE · dokun: menü", "WATCH · tap: menu"],
-  ["A/D ya da ←/→ yürü · W/↑ ileri adım · S/↓ geri adım · F/Boşluk vur · Q fırlat", "Çubuk: sola/sağa yürü · yukarı ileri adım · aşağı geri adım", "Stick: left/right walk · up step in · down step back"],
-  ["↑/↓ + Enter ya da fare · iki kişi aynı klavyede", "Seçmek için dokun", "Tap to choose"],
+  ["A/D ya da ←/→ yürü · W/↑ ileri adım · S/↓ geri adım · F/Boşluk vur · Q fırlat", "Çubukla yürü. Geri adım at, ıskalasın; sonra vur.", "Walk with the stick. Back step, let him miss, then strike."],
   ["Buz kaygan: bırakınca kayarsın, ters bas frenle. 15 sn sonra kenarlar kırılır.", "Buz kaygan: bırakınca kayarsın, çubuğu ters it, frenle. 15 sn sonra kenarlar kırılır.", "Ice is slippery: let go and you slide, push the stick back to brake. Edges break after 15 s."],
-  ["1P: A/D yürü · W ileri adım · S geri adım · F/Boşluk vur · Q/G fırlat", "Soldaki çubuk: sola/sağa yürü · yukarı ileri adım · aşağı geri adım", "Left stick: left/right walk · up step in · down step back"],
-  ["2P: ←/→ yürü · ↑ ileri adım · ↓ geri adım · Enter/L vur · K/Sağ Shift fırlat", "Sağda Vur ve Fırlat düğmeleri", "Strike and Throw buttons on the right"],
-  ["Kol: çubuk/yön · A vur · X/LB geri adım · Y/RB ileri adım · B fırlat       Esc: geri", "İki kişilik oyun klavye ister       Dokun: geri", "Two players need a keyboard       Tap: back"],
-  ["Enter: devam · M: menü", "Devam ya da Menü düğmesine bas", "Press Resume or Menu"],
-  ["1P: A/D yürü · W ileri adım · S geri adım · F vur · Q fırlat", "Çubuk: sola/sağa yürü · yukarı ileri adım · aşağı geri adım", "Stick: left/right walk · up step in · down step back"],
-  ["2P: ←/→ yürü · ↑ ileri · ↓ geri · Enter vur · K fırlat", "İkinci oyuncu klavye ister", "Player two needs a keyboard"],
 ];

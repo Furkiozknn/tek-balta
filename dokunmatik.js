@@ -1,12 +1,12 @@
 // Telefon ve tablette ekran tuşları: dokunuşu klavye olayına çevirir, oyunun girdi kodu değişmez.
-// Dokunmatik({ duzen: () => [{ ad, tus }] | null, cubuk: [sol, sağ, yukarı, aşağı] })
+// Dokunmatik({ duzen: () => [{ ad, tus }] | null, cubuk: [sol, sağ, yukarı, aşağı], yer: düğme yerleri, dik: oyun dik ekranda da oynanır, "yan çevir" uyarısı çıkmaz })
 (function () {
   'use strict';
   window.Dokunmatik = function (o) {
     const kok = document.createElement('div'), cub = document.createElement('div'), uc = document.createElement('div'), uyari = document.createElement('div');
     const stil = document.createElement('style');
     stil.textContent = `
-#dok{position:fixed;inset:0;z-index:20;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:700 15px system-ui,sans-serif;color:#fff}
+#dok{position:fixed;inset:0;z-index:20;display:none;padding:0 0 env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:700 15px system-ui,sans-serif;color:#fff}
 #dok .t{position:absolute;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;text-shadow:0 1px 3px #000}
 #dok .t.b{background:rgba(255,255,255,.45)}
 #dok .c{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.4);box-sizing:border-box}
@@ -17,7 +17,7 @@
     kok.id = 'dok'; cub.className = 'c'; uc.className = 'u'; kok.append(cub, uc);
     uyari.id = 'dokyan'; uyari.innerHTML = '<div>Telefonu yan çevir<small>ya da dokun: tam ekran</small></div>';
     document.body.append(kok, uyari);
-    let dokundu = false, yonlendir = true, acik = false, imza = '', dugmeler = [], merkez = null, cubukParmak = null;
+    let dokundu = false, yonlendir = !o.dik, acik = false, imza = '', dugmeler = [], merkez = null, cubukParmak = null;
     const basili = new Set(), R = 56;
     const tus = (k, bas) => {
       if (!k || basili.has(k) === bas) return;
@@ -26,7 +26,8 @@
       e.dokunmatik = true; window.dispatchEvent(e);
     };
     const birak = () => { [...basili].forEach(k => tus(k, false)); dugmeler.forEach(d => { d.parmak = null; d.el.classList.remove('b'); }); cubukParmak = null; merkez = null; cubukCiz(); };
-    const taban = () => [92, innerHeight - 88];
+    let payL = 0, payA = 0;
+    const taban = () => [92 + payL, innerHeight - 88 - payA];
     function cubukCiz(x, y) {
       const m = merkez || taban(); let ux = m[0], uy = m[1];
       if (merkez && x !== undefined) { const dx = x - m[0], dy = y - m[1], l = Math.hypot(dx, dy) || 1, s = Math.min(1, R / l); ux += dx * s; uy += dy * s; }
@@ -38,13 +39,13 @@
       const nx = l > 12 ? dx / l : 0, ny = l > 12 ? dy / l : 0, c = o.cubuk;
       tus(c[0], nx < -.38); tus(c[1], nx > .38); tus(c[2], ny < -(o.esikY || .38)); tus(c[3], ny > (o.esikY || .38)); cubukCiz(x, y);
     }
-    const YER = [[74, 74, 48], [172, 60, 36], [158, 152, 36], [64, 178, 36]];   // sağ alttan uzaklık ve yarıçap
+    const YER = o.yer || [[74, 74, 48], [172, 60, 36], [158, 152, 36], [64, 178, 36]];   // sağ alttan uzaklık ve yarıçap
     function kur(liste) {
       dugmeler.forEach(d => { if (d.parmak !== null) tus(d.tus, false); d.el.remove(); });
       dugmeler = liste.map((d, i) => ({ ...d, y: YER[i] })).concat([{ ad: 'II', tus: 'Escape', y: null }]).map(d => {
-        const el = document.createElement('div'); el.className = 't'; el.textContent = d.ad; const r = d.y ? d.y[2] : 22;
+        const el = document.createElement('div'); el.className = 't'; el.textContent = d.ad; const r = d.y ? d.y[2] : 24; if (r < 36 && d.y) el.style.fontSize = '12.5px';
         el.style.width = el.style.height = r * 2 + 'px';
-        if (d.y) { el.style.right = d.y[0] - r + 'px'; el.style.bottom = d.y[1] - r + 'px'; } else { el.style.right = '10px'; el.style.top = '10px'; }
+        el.style.right = `calc(${d.y ? d.y[0] - r : 8}px + env(safe-area-inset-right, 0px))`; if (d.y) el.style.bottom = `calc(${d.y[1] - r}px + env(safe-area-inset-bottom, 0px))`; else el.style.top = 'calc(8px + env(safe-area-inset-top, 0px))';
         kok.appendChild(el); return { ...d, el, r, parmak: null };
       });
     }
@@ -81,6 +82,7 @@
       const liste = dokundu && !dik ? o.duzen() : null, a = !!liste;
       if (a) { const im = liste.map(d => d.ad).join(); if (im !== imza) { imza = im; kur(liste); } }
       if (a !== acik) { acik = a; birak(); kok.style.display = a ? 'block' : 'none'; }
+      if (a) { const c = getComputedStyle(kok); payL = parseFloat(c.paddingLeft) || 0; payA = parseFloat(c.paddingBottom) || 0; }
       if (a && cubukParmak === null) cubukCiz();
       requestAnimationFrame(kare);
     })();

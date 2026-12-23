@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tek Balta</title>
 <link rel="icon" type="image/png" href="yayin-gorsel/ikon.png">
 <style>
@@ -11,17 +11,22 @@
   canvas { display: block; outline: none; }
   .sahne { font-family: Consolas, "Lucida Console", "Courier New", monospace; }
   .mk { font-family: Consolas, "Lucida Console", "Courier New", monospace; }
-  .sahnede #dokyan { display: none !important; }   /* ara sahne dik ekranı da doldurur */
+  #c { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  #yardim { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; gap: 10px; box-sizing: border-box; background: rgba(13, 20, 36, .95); color: #e8e1cf; font: 15px/1.45 Consolas, "Courier New", monospace;
+    padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+  #yardim > div { flex: 1; width: min(720px, 100%); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+  #yardim h2 { margin: 4px 0 12px; font-size: 24px; } #yardim dl { margin: 0; } #yardim dt { color: #ff8a66; font-weight: 700; } #yardim dd { margin: 0 0 12px; }
+  #yardim button { min-width: 180px; min-height: 52px; border: 0; background: #e8e1cf; color: #0d1424; font: 700 18px Consolas, "Courier New", monospace; }
 </style>
 </head>
 <body>
 <canvas id="c" width="1280" height="720" tabindex="0" aria-label="Tek Balta oyun alanı"></canvas>
-<script src="ceviri.js?v=0.11.0"></script>
-<script src="ortak.js?v=0.11.0"></script>
-<script src="sahne.js?v=0.11.0"></script>
-<script src="market.js?v=0.11.0"></script>
-<script src="mantik.js?v=0.11.0"></script>
-<script src="dokunmatik.js?v=0.11.0"></script>
-<script src="oyun.js?v=0.11.0"></script>
+<script src="ceviri.js?v=0.12.0"></script>
+<script src="ortak.js?v=0.12.0"></script>
+<script src="sahne.js?v=0.12.0"></script>
+<script src="market.js?v=0.12.0"></script>
+<script src="mantik.js?v=0.12.0"></script>
+<script src="dokunmatik.js?v=0.12.0"></script>
+<script src="oyun.js?v=0.12.0"></script>
 </body>
 </html>

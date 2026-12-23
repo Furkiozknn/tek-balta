@@ -131,3 +131,6 @@ Yayından önce:
 
 ## v0.11.0 (23.12.2026)
 - Market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Seri tacı ve Kan ayı artık parayla değil, galibiyetle açılır.
+
+## v0.12.0 (23.12.2026)
+- Telefon ve tablet için yeni düzen: oyun bütün ekranı kaplar, dik de yan da oynanır; Vur, Fırlat, Geri adım ve İleri adım düğmeleri büyüdü, devam edince üçten geri sayar. Müzik dosyası küçüldü, Nasıl oynanır sayfası eklendi, İngilizcede kalan yazılar çevrildi.

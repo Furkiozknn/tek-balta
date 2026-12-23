@@ -50,6 +50,8 @@ Menüdeki Market satırından, B tuşundan ya da düello sonundan açılır. Ger
 | Vur | F ya da Boşluk | Enter ya da L |
 | Fırlat | Q ya da G | K ya da Sağ Shift |
 
+Telefon ve tablette solda çubuk, sağda Vur, Fırlat, Geri adım ve İleri adım düğmeleri vardır; ekran dik de yan da tutulabilir. İki kişilik oyun klavye ister, dokunmatikte menüde görünmez.
+
 Tek oyuncuda oklar ve Enter da 1. oyuncuyu sürer. Esc ya da P duraklatır. Oyun kolu da desteklenir (gerçek kolla denenmedi).
 
 ## Yerelde çalıştırma
@@ -70,7 +72,7 @@ Sonra tarayıcıda `http://127.0.0.1:8768/` adresini aç. Testler: `node tests/t
 ## Bilinen eksikler
 
 Prototip. Kolay ile Normal arasında hâlâ belirgin fark var: sürekli vurmak Kolay'da kazandırır, Normal'de kazandırmaz (bot benzetimi; gerçek oyuncuyla denenmedi).
-Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnız telefon benzetiminde denendi.
+Gerçek oyuncuyla, oyun koluyla denenmedi. Ekran tuşları Android tablette denendi, dar telefonda yalnız benzetimle.
 
 ## Sürüm
 
@@ -89,6 +91,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.9.0`: gerçek kayıt sesler: savurma, isabet, silahların çarpışması, köprüde tahta ve gölde kar adımı, çatlayan buz, ara ara gıcırdayan köprü.
 - `v0.10.0`: oyun içi market: demir ve rünle silah ustalığı, düello çantası, atkılar, başlıklar ve gece renkleri; seviye, stok ve başarı kilitleriyle. İki kişilik düelloda donanım kapalı.
 - `v0.11.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Seri tacı ve Kan ayı artık parayla değil, galibiyetle açılır.
+- `v0.12.0`: telefon ve tablet için yeni düzen: oyun bütün ekranı kaplar, dik de yan da oynanır; Vur, Fırlat, Geri adım ve İleri adım düğmeleri büyüdü, devam edince üçten geri sayar. Müzik dosyası küçüldü, Nasıl oynanır sayfası eklendi, İngilizcede kalan yazılar çevrildi.
 
 ## Lisans
 
