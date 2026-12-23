@@ -73,6 +73,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Telefonda ekran tuşları var; yalnı
 - `v0.6.1`: dokunmatik menü iki sütun ve büyük; duraklatma panelinde Devam ve Menü düğmeleri; dik tutunca uyarı oyunu durdurur, girmeyi engellemez. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
 - `v0.7.0`: rüzgâr ve tahtaya saplanan balta için ses kaydı. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.7.1`: izleme kipinden ekrana dokunarak menüye dönülür.
+- `v0.8.0`: kısa ara sahneler: uçurumdaki köprü ve Boynuz, son balta öncesi, şafakta geçiş ve uçuruma düşen atkı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 
 ## Lisans
 

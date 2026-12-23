@@ -38,7 +38,7 @@ function check(c, m) { if (c) { ok++; console.log('GECTI  ' + m); } else { bad++
   check(await ev('__tb.app.screen') === 'menu', 'acilis menu');
   await ev('__tb.app.sel = 6'); const t0 = await ev('__tb.app.t'); await sleep(200);
   check(await ev('__tb.app.t') > t0 + 0.1, 'zorluk satiri secili menu cizimi calisiyor');
-  await ev('__tb.app.sel = 0');
+  await ev('localStorage.setItem("fo_sahne_tekbalta_giris", "1"), __tb.app.sel = 0');   // giriş sahnesi tuş sınamasını bekletmesin
   await tap('Enter'); await sleep(300);
   check(await ev('__tb.app.screen + "/" + __tb.app.mode') === 'oyun/tek', 'Enter ile tek oyuncu basladi');
   await ev(still); await sleep(100);

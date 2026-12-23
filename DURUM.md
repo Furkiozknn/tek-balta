@@ -105,3 +105,11 @@ Yayından önce:
 
 ## v0.7.1 (23.12.2026)
 - İzleme kipinden ekrana dokunarak menüye dönülür.
+
+## Ara sahneler
+- `sahne.js` ortak katman (değiştirilmez); kareler `oyun.js` içinde "ara sahneler" bölümünde, ayrı bir `B.Game` nesnesinde oynar, bitince `app` geri konur. Kamera `sahneCiz`: 320×180 dünyanın üstüne ve altına uzayan 680 satırlık tuvalden keser, uzak katmanlar yavaş kayar; dik telefonda da ekranı doldurur.
+- Giriş ilk başlatmada bir kez, menüde "Hikâye" ile yeniden. Biri dört baltaya ilk ulaştığında (tur arasında), ilk galibiyet, Zor'a karşı ilk galibiyet ve ilk yenilgi birer kez. İki kişi, izle ve geliştirici parametrelerinde orta ve son sahne yok.
+- Deneme kancası: `__sahne.giris()`, `.orta()`, `.son(kazanan, zor)`. "Görüldü" kaydı: `localStorage` `fo_sahne_tekbalta_*`.
+
+## v0.8.0 (23.12.2026)
+- Kısa ara sahneler: uçurumdaki köprü ve Boynuz, son balta öncesi, şafakta geçiş ve uçuruma düşen atkı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
