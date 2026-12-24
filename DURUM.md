@@ -139,9 +139,10 @@ Yayından önce:
 - Dokunmatik düğmelerde uzun yazılar iki satıra bölünür, kenara taşmaz.
 
 ## Android paketi (23.12.2026)
-- Paket adı `io.github.furkiozknn.tekbalta`, v0.13.1, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`, `__kutular()`.
+- Paket adı `io.github.furkiozknn.tekbalta`, v0.14.0, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`, `__kutular()`.
+- v0.14.0 paketi (24.12.2026): 0.13.1 üstüne yalnız market resimleri. Paketin içi depodaki dosyalarla bayt bayt aynı, izin yok, imza anahtarı aynı; APK 2,2 MB, AAB 2,7 MB. Bilgisayarda 0.13.1 paketinden güncelleme denendi: alınan ürünler duruyor, bütün resimler geliyor. Tablette denenmedi (şarjı azdı).
 - Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.0 ile 37/37, v0.13.1 ile 38/38; imzalı paket aynı tablette kuruldu, hatasız açıldı. 20 dakikada 60 kare, 25 derece, bellek 106 MB, dışarı giden istek yok (v0.12.0).
-- Boyut: APK 2,0 MB, AAB 2,5 MB, kurulu 2,0 MB. Web paketi 2,2 MB'den 1,1 MB'ye indi (`muzik` yeniden sıkıştırıldı).
+- Boyut (v0.13.1): APK 2,0 MB, AAB 2,5 MB, kurulu 2,0 MB. Web paketi 2,2 MB'den 1,1 MB'ye indi (`muzik` yeniden sıkıştırıldı).
 - Hedef yaş 13: tek vuruşta ölümlü düello olduğu için çocuk kümesine alınmadı. İki oyunculu klavye modu dokunmatikte gizli.
 - Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
 
