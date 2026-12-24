@@ -157,7 +157,7 @@ Yayından önce:
 
 ## v0.14.0 (24.12.2026)
 - Marketteki her ürünün artık resmi var. Silah ustalığının, düello çantasının, atkıların, başlıkların ve gece renklerinin ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
-- Yayınlanmadı, hazır bekliyor (GitHub, itch.io ve Google Play). Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
+- GitHub ve itch.io'da yayında (24.12.2026), Google Play'e yüklenmedi. Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
 
 ## Sonraki güncelleme (liste, 24.12.2026)
 
