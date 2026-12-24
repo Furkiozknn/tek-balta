@@ -154,11 +154,14 @@ Yayından önce:
 ## v0.13.1 (23.12.2026)
 - Duraklatınca ipucu yazısı kutunun arkasında görünmez; dar telefonda markette kademe açıklaması kesilmez, başlık ayar düğmesine değmez.
 
+## v0.14.0 (24.12.2026)
+- Marketteki her ürünün artık resmi var. Silah ustalığının, düello çantasının, atkıların, başlıkların ve gece renklerinin ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
+- Yayınlanmadı, hazır bekliyor (GitHub, itch.io ve Google Play). Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
 
-- Telefon: yan tutunca çentik sağdaysa duraklat düğmesi RAKİP yazısının ve ilk baltanın üstünde.
 - Yenilgi yazısı nedeni söylesin ("ıskaladın, toparlanırken vuruldun: önce geri adım at").
 - Kolay rakip, yerinde durup sürekli vuran oyuncuya uyum sağlasın; aynı zorlukta arka arkaya galibiyette demir azalsın.
 - Uzun sap açıklamasına sayı (menzil +%5) yazılsın, etkisi büyüsün.

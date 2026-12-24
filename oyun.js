@@ -262,7 +262,7 @@ function gorunumKur() { const a = Market.takili('atki'), b = Market.takili('basl
 const palRenk = p => `linear-gradient(90deg,${p.gece} 35%,${p.orta} 35% 60%,${p.kemik} 60% 85%,${p.kan} 85%)`;
 const PALET = { buz: { gece: '#071a24', orta: '#2b6578', kemik: '#e6fbff', kan: '#ff5d73', kemikSoluk: '#9fbcc4' }, orman: { gece: '#0e1a12', orta: '#3c6146', kemik: '#eef0cf', kan: '#ff8a3c', kemikSoluk: '#a9b08e' }, kanay: { gece: '#1a0a10', orta: '#6b2a38', kemik: '#f3dcc6', kan: '#ffb02e', kemikSoluk: '#b89a90' } };
 Market.kur({
-  adim: 40, seviyeAd: ['Savaşçı ünü', 'Warrior fame'], paralar: [{ id: 'demir', ad: ['demir', 'iron'], renk: '#a9b6cc' }, { id: 'run', ad: ['rün', 'runes'], renk: '#e4572e' }],
+  adim: 40, seviyeAd: ['Savaşçı ünü', 'Warrior fame'], paralar: [{ id: 'demir', ad: ['demir', 'iron'], renk: '#a9b6cc', gorsel: 'market/p-demir.webp' }, { id: 'run', ad: ['rün', 'runes'], renk: '#e4572e', gorsel: 'market/p-run.webp' }],
   renk: { perde: 'rgba(7,11,20,.8)', zemin: '#0d1424', kart: 'rgba(58,74,107,.28)', cizgi: 'rgba(232,225,207,.24)', metin: '#e8e1cf', vurgu: '#e8e1cf', vurguYazi: '#0d1424', uyari: '#ff9a78' },
   gruplar: [{ id: 'usta', ad: ['Silah ustalığı', 'Weapon mastery'], not: ['Kalıcıdır, yalnız bota karşı çalışır.', 'Permanent, only against the bot.'] }, { id: 'canta', ad: ['Düello çantası', 'Duel kit'], not: ['Düello başına her birinden en çok bir tane, yalnız bota karşı.', 'At most one of each per duel, only against the bot.'] }, { id: 'atki', ad: ['Atkılar', 'Scarves'] }, { id: 'baslik', ad: ['Başlıklar', 'Headgear'] }, { id: 'palet', ad: ['Gece renkleri', 'Night colours'] }],
   nasil: ['Her can 3 demir, karşı atak ve fırlatmayla alınan can 2 fazlasını verir; galibiyet 8, 14 ya da 22 demir ekler. Yenilen de en az 5 demir alır. Rün Normal ve Zor galibiyetten, 5-0 biten düellodan ve serideki her üçüncü galibiyetten gelir. Demir ve rün gerçek para değildir.', 'Each kill gives 3 iron, counter and throw kills 2 more; a win adds 8, 14 or 22. Even a loss pays at least 5. Runes come from Normal and Hard wins, 5-0 duels and every third win in a streak. Iron and runes are not real money.'],
@@ -281,7 +281,7 @@ Market.kur({
     { id: 'buz', grup: 'palet', kd: 'n', yer: 'palet', pal: PALET.buz, renk: palRenk(PALET.buz), ad: ['Buz gecesi', 'Ice night'], acik: ['Köprü ve göl camgöbeğine döner.', 'The bridge and lake turn teal.'], fiyat: [{ demir: 90 }], sv: [3] },
     { id: 'orman', grup: 'palet', kd: 'a', yer: 'palet', pal: PALET.orman, renk: palRenk(PALET.orman), ad: ['Orman gecesi', 'Forest night'], acik: ['Çamların yeşili sise karışır.', 'Pine green blends into the fog.'], fiyat: [{ demir: 150 }], sv: [5] },
     { id: 'kanay', grup: 'palet', kd: 'e', yer: 'palet', pal: PALET.kanay, renk: palRenk(PALET.kanay), ad: ['Kan ayı', 'Blood moon'], acik: ['Zor rakibi yenenlerin göğü.', 'The sky of those who beat the Hard rival.'], fiyat: [{}], sv: [1], kosul: () => save.zorGal > 0 ? null : ['Önce Zor rakibi bir kez yen', 'Beat the Hard rival once first'] },
-  ],
+  ].map(u => ({ ...u, gorsel: 'market/' + u.id + '.webp' })),   // her ürünün oyunun kendi çizimiyle resmi
   kayit: () => save.market, kaydet: writeSave, xp: () => save.un, cuzdan: () => ({ demir: save.demir, run: save.run }), ode: f => { save.demir -= f.demir || 0; save.run -= f.run || 0; },
   ses: t => { Audio.init(); if (t === 'al') { Audio.catch(); Audio.window(); } else Audio.ui(); }, degisti: gorunumKur, acildi: () => { keys.clear(); pressed.clear(); }, kapandi: () => { pressed.clear(); cv.focus({ preventScroll: true }); },
 });
