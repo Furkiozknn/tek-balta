@@ -262,6 +262,7 @@
   // ------------------------------------------------------------------ bot
   // Ayak oyunu: rakibin menzil sınırında dolaş; rakip kaldırınca geri adım at ve pencerede karşı vur;
   // rakip toparlanırken ya da menzile yürürken vur. skill 0 kolay, 1 normal, 2 zor.
+  const UYAN = 0.35;   // Kolay rakibin her boşa vuruşta uyanma olasılığı
   class Bot {
     constructor(game, side, skill) {
       this.g = game; this.side = side; this.skill = skill;
@@ -279,6 +280,12 @@
       // buzda fren: duracağı yer rakibin menziline giriyorsa ters bas (kolay bot kayıp gider)
       if (g.arena.buz && this.skill >= 1 && me.v > 12 && !out.hit && !out.step && !out.back && !out.thr && g.gap() - me.v * me.v / (2 * g.arena.surt) < this.prefer - 4 && g.f[1 - this.side].st !== 'toparla') out.move = -1;
       return out;
+    }
+    // rakip ara vermeden en az iki kez boşa vurdu mu? (yalnız Kolay kullanır)
+    bosSay(op) {
+      const n = op.stats.whiffs, t = this.g.rt; if (this.bos === undefined || t < this.bosT) { this.bos = n; this.bosT = t; this.bosN = 0; }
+      if (n > this.bos) { this.uyan = this.g.r() < UYAN; this.bosN = t - this.bosT < 1.5 ? this.bosN + n - this.bos : 1; this.bos = n; this.bosT = t; } else if (t - this.bosT > 1.5) this.bosN = 0;
+      return this.bosN >= 2 && this.uyan;
     }
     karar(dt) {
       const g = this.g, me = g.f[this.side], op = g.f[1 - this.side];
@@ -321,10 +328,13 @@
         if (me.cd <= 0 && room0 > C.backD + 8 && g.r() < 0.5 + 0.25 * this.skill) out.back = true; else out.move = room0 > 30 ? -1 : 0;
         return out;
       }
+      // Kolay: arka arkaya boşa sallayana uyanır; menzilin dışında bekler, iniş biter bitmez girer. Oyuncu durup düşününce yine dalgınlaşır.
+      const uyanik = this.skill === 0 && this.bosSay(op);
+      if (uyanik && op.st !== 'toparla') { if (op.st === 'vur' || gap > OR + 26) { out.move = op.st === 'vur' ? 0 : 1; return out; } if (g.room(me) > 40) { out.move = gap < OR + 14 ? -1 : 0; return out; } }
       // dalgınlık: arada bir dikkat dağılır; o sürede yalnız yürür ve gelişigüzel vurur
       this.ft = (this.ft || 0) - dt;
       if (this.ft <= 0) { this.ft = 0.6 + g.r() * 0.8; this.alert = g.r() < this.focus; }
-      if (!this.alert && !(this.skill >= 1 && (op.st === 'kaldir' || op.st === 'toparla'))) {   // Normal belirgin hareketi yine görür
+      if (!this.alert && !uyanik && !(this.skill >= 1 && (op.st === 'kaldir' || op.st === 'toparla'))) {   // Normal belirgin hareketi yine görür
         if (g.r() < this.mistake * dt * 1.5 && gap < R + 40) { out.hit = true; return out; }
         out.move = gap > R - 20 ? 1 : 0; return out;
       }
@@ -358,7 +368,7 @@
       } else this.respect = undefined;
       // rakip toparlanıyorsa: yaklaşıp cezalandır (kolay bot çoğu zaman fırsatı kaçırır)
       if (op.st !== 'toparla') this.punishOk = undefined;
-      else if (this.punishOk === undefined) this.punishOk = g.r() < [0.3, 0.6, 1][this.skill];
+      else if (this.punishOk === undefined) this.punishOk = g.r() < (uyanik ? 0.75 : [0.3, 0.6, 1][this.skill]);
       if (op.st === 'toparla' && seenLong && this.punishOk) {
         const left = ow.recover - op.t;
         if (gap <= R - 2 && left > mw.windup * 0.8) { out.hit = true; return out; }
