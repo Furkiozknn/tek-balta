@@ -160,11 +160,15 @@ Yayından önce:
 - Marketteki her ürünün artık resmi var. Silah ustalığının, düello çantasının, atkıların, başlıkların ve gece renklerinin ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - GitHub ve itch.io'da yayında (24.12.2026), Google Play'e yüklenmedi. Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
 
+## İlk dakika (25.12.2026, yayınlanmadı)
+- Tek kişi ve Seri'de turlar arası kısaldı: kazanılan tur çabuk geçer, sonraki turun sayımı 0,55 sn, Vur ya da adım tuşu beklemeyi atlar. İki kişi kipinde süreler aynı.
+- Vurulunca ne yapılacağını söyleyen tek cümle (`DERS`), ilk iki düelloda "YAKLAŞ" / "VUR!" mesafe ipucu (`ipucu`).
+- Kolay rakip arka arkaya boşa sallayana bazen uyanır (`UYAN`, `bosSay`): menzil dışında bekler, iniş bitince girer. Yürüyüp durmadan vuran baltayla %85-90 yerine %65-70 kazanır; acemi profili %50'de kaldı. Normal ve Zor aynı.
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
 
-- Yenilgi yazısı nedeni söylesin ("ıskaladın, toparlanırken vuruldun: önce geri adım at").
-- Kolay rakip, yerinde durup sürekli vuran oyuncuya uyum sağlasın; aynı zorlukta arka arkaya galibiyette demir azalsın.
+- Aynı zorlukta arka arkaya galibiyette demir azalsın.
 - Uzun sap açıklamasına sayı (menzil +%5) yazılsın, etkisi büyüsün.
 - Sırayla yenilen adlı rakipler ve son patron; sonuçta "sıradaki ürüne x demir"; Seri kipine ustalıksız rekor satırı.

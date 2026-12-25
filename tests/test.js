@@ -229,5 +229,15 @@ test('market_donanimi_bot_dengesini_bozmaz', () => {
   const a = say(null), b = say([{ menzil: 12, denge: 0.21, ayak: 0.12 }, null]); console.log('  donanimsiz ' + a.toFixed(2) + ', tam donanim ' + b.toFixed(2)); ok(b >= a - 0.08 && b < 0.97, a + ' / ' + b);
 });
 
+test('kolay_rakip_kor_vurusa_uyanir_ama_yenilir_kalir', () => {
+  let w = 0; const N = 200;
+  for (let i = 1; i <= N; i++) {
+    const g = new B.Game({ seed: i * 17, ctrl: ['oyuncu1', 'bot'], skill: [1, 0], guard: [true, false] });
+    for (let n = 0; g.state === 'play' && n < 36000; n++) { g.step(1 / 60, [{ move: 1, hit: n % 9 === 0 }, null]); g.drain(); }
+    if (g.winner === 0) w++;
+  }
+  ok(w > N * 0.5 && w < N * 0.8, 'yuruyup durmadan vuran ' + w + '/' + N + ' kazandi');
+});
+
 console.log(`SONUC: ${passed} gecti, ${failed} kaldi`);
 process.exit(failed ? 1 : 0);
