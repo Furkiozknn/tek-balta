@@ -163,7 +163,7 @@ Yayından önce:
 ## v0.14.1 (25.12.2026)
 - Ses kapalıyken çalınmayan efektler artık bellekte birikmez, uzun oyunda yavaşlama olmaz. Telefonda düğmeler yenilenirken basılı tuttuğun düğme bırakılmış sayılmaz.
 
-## İlk dakika (25.12.2026, yayınlanmadı)
+## İlk dakika (25.12.2026, v0.14.2 ile yayında)
 - Tek kişi ve Seri'de turlar arası kısaldı: kazanılan tur çabuk geçer, sonraki turun sayımı 0,55 sn, Vur ya da adım tuşu beklemeyi atlar. İki kişi kipinde süreler aynı.
 - Vurulunca ne yapılacağını söyleyen tek cümle (`DERS`), ilk iki düelloda "YAKLAŞ" / "VUR!" mesafe ipucu (`ipucu`).
 - Kolay rakip arka arkaya boşa sallayana bazen uyanır (`UYAN`, `bosSay`): menzil dışında bekler, iniş bitince girer. Yürüyüp durmadan vuran baltayla %85-90 yerine %65-70 kazanır; acemi profili %50'de kaldı. Normal ve Zor aynı.
