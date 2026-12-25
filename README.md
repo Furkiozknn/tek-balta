@@ -98,6 +98,7 @@ Gerçek oyuncuyla, oyun koluyla denenmedi. Ekran tuşları Android tablette dene
 - `v0.13.1`: duraklatınca ipucu yazısı kutunun arkasında görünmez; dar telefonda markette kademe açıklaması kesilmez, başlık ayar düğmesine değmez.
 - `v0.14.0`: marketteki her ürünün artık resmi var. Silah ustalığının, düello çantasının, atkıların, başlıkların ve gece renklerinin ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - `v0.14.1`: ses kapalıyken çalınmayan efektler artık bellekte birikmez, uzun oyunda yavaşlama olmaz. Telefonda düğmeler yenilenirken basılı tuttuğun düğme bırakılmış sayılmaz.
+- `v0.14.2`: tek kişide turlar arası bekleme kısaldı, bir tuşa basınca hemen geçilir. Vurulunca ne yapman gerektiği tek cümleyle yazar. İlk iki düelloda uzaktayken YAKLAŞ, menzildeyken VUR! görünür. Kolay rakip arka arkaya boşa sallayana bazen uyanır. İki kişilik oyun aynı.
 
 ## Lisans
 

@@ -168,6 +168,9 @@ Yayından önce:
 - Vurulunca ne yapılacağını söyleyen tek cümle (`DERS`), ilk iki düelloda "YAKLAŞ" / "VUR!" mesafe ipucu (`ipucu`).
 - Kolay rakip arka arkaya boşa sallayana bazen uyanır (`UYAN`, `bosSay`): menzil dışında bekler, iniş bitince girer. Yürüyüp durmadan vuran baltayla %85-90 yerine %65-70 kazanır; acemi profili %50'de kaldı. Normal ve Zor aynı.
 
+## v0.14.2 (25.12.2026)
+- Tek kişide turlar arası bekleme kısaldı, bir tuşa basınca hemen geçilir. Vurulunca ne yapman gerektiği tek cümleyle yazar. İlk iki düelloda uzaktayken YAKLAŞ, menzildeyken VUR! görünür. Kolay rakip arka arkaya boşa sallayana bazen uyanır. İki kişilik oyun aynı.
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
