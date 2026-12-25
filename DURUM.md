@@ -160,6 +160,9 @@ Yayından önce:
 - Marketteki her ürünün artık resmi var. Silah ustalığının, düello çantasının, atkıların, başlıkların ve gece renklerinin ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - GitHub ve itch.io'da yayında (24.12.2026), Google Play'e yüklenmedi. Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
 
+## v0.14.1 (25.12.2026)
+- Ses kapalıyken çalınmayan efektler artık bellekte birikmez, uzun oyunda yavaşlama olmaz. Telefonda düğmeler yenilenirken basılı tuttuğun düğme bırakılmış sayılmaz.
+
 ## İlk dakika (25.12.2026, yayınlanmadı)
 - Tek kişi ve Seri'de turlar arası kısaldı: kazanılan tur çabuk geçer, sonraki turun sayımı 0,55 sn, Vur ya da adım tuşu beklemeyi atlar. İki kişi kipinde süreler aynı.
 - Vurulunca ne yapılacağını söyleyen tek cümle (`DERS`), ilk iki düelloda "YAKLAŞ" / "VUR!" mesafe ipucu (`ipucu`).
