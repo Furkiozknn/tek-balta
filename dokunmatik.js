@@ -41,12 +41,13 @@
     }
     const YER = o.yer || [[74, 74, 48], [172, 60, 36], [158, 152, 36], [64, 178, 36]];   // sağ alttan uzaklık ve yarıçap
     function kur(liste) {
-      dugmeler.forEach(d => { if (d.parmak !== null) tus(d.tus, false); d.el.remove(); });
+      const eski = dugmeler;   // basılı tutulan düğme, liste değişince elden düşmesin
+      eski.forEach(d => { if (d.tus === 'Escape' || liste.some(l => l.tus === d.tus)) return; if (d.parmak !== null) tus(d.tus, false); d.el.remove(); });
       dugmeler = liste.map((d, i) => ({ ...d, y: YER[i] })).concat([{ ad: 'II', tus: 'Escape', y: null }]).map(d => {
-        const el = document.createElement('div'); el.className = 't'; el.textContent = d.ad; const r = d.y ? d.y[2] : 24; if (r < 36 && d.y) el.style.fontSize = '12.5px';
+        const e = eski.find(e => e.tus === d.tus), el = e ? e.el : document.createElement('div'); if (!e) el.className = 't'; el.style.cssText = ''; el.textContent = d.ad; const r = d.y ? d.y[2] : 24; if (r < 36 && d.y) el.style.fontSize = '12.5px';
         el.style.width = el.style.height = r * 2 + 'px';
         el.style.right = `calc(${d.y ? d.y[0] - r : 8}px + env(safe-area-inset-right, 0px))`; if (d.y) el.style.bottom = `calc(${d.y[1] - r}px + env(safe-area-inset-bottom, 0px))`; else el.style.top = 'calc(8px + env(safe-area-inset-top, 0px))';
-        kok.appendChild(el); return { ...d, el, r, parmak: null };
+        if (!e) kok.appendChild(el); return { ...d, el, r, parmak: e ? e.parmak : null };
       });
     }
     kok.addEventListener('touchstart', e => {

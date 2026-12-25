@@ -64,13 +64,13 @@ const Audio = (() => {
   }
   let tahta = null, gicirT = 0; const kayit = {};
   function cal(ad, n, v, hiz) {   // ad1..adn kayıtlarından biri; yoksa false, üretilen ses çalar
-    const b = ac && kayit[ad + (1 + (Math.random() * n | 0))]; if (!b) return false;
+    const b = ac && kayit[ad + (1 + (Math.random() * n | 0))]; if (!b) return false; if (!save.ses) return true;   // ses askıdayken efektler birikmesin
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = hiz * (0.93 + Math.random() * 0.14); g.gain.value = v; s.connect(g); g.connect(master); s.start(); return true;
   }
-  function vur(v, hiz) { if (!ac || !tahta) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = tahta; s.playbackRate.value = hiz * (0.92 + Math.random() * 0.16); g.gain.value = v; s.connect(g); g.connect(master); s.start(); }
+  function vur(v, hiz) { if (!ac || !tahta || !save.ses) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = tahta; s.playbackRate.value = hiz * (0.92 + Math.random() * 0.16); g.gain.value = v; s.connect(g); g.connect(master); s.start(); }
   function apply() { if (master) master.gain.value = save.ses ? 0.5 : 0; if (mus) mus.gain.value = save.muzik ? 0.3 : 0; askida(); }
-  function noise(dur, f, q, vol, type) { if (!ac) return; const s = ac.createBufferSource(); s.buffer = nb; const fl = ac.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02); }
-  function tone(f0, f1, dur, vol, type, delay) { if (!ac) return; const o = ac.createOscillator(); o.type = type || 'sine'; const g = ac.createGain(); const t = ac.currentTime + (delay || 0); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); }
+  function noise(dur, f, q, vol, type) { if (!ac || !save.ses) return; const s = ac.createBufferSource(); s.buffer = nb; const fl = ac.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02); }
+  function tone(f0, f1, dur, vol, type, delay) { if (!ac || !save.ses) return; const o = ac.createOscillator(); o.type = type || 'sine'; const g = ac.createGain(); const t = ac.currentTime + (delay || 0); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); }
   return {
     init, apply, durum: () => ac ? ac.state : '',
     windup(fast) { tone(fast ? 500 : 220, fast ? 1400 : 700, fast ? 0.15 : 0.26, 0.06, 'sawtooth'); noise(fast ? 0.15 : 0.25, 1800, 2, 0.06); },
